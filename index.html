@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Val Violet · Ideas Are Bulletproof | 个人数字圣殿</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel / Noto Serif SC (电影感衬线体) + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Cinzel', '"Noto Serif SC"', 'Georgia', 'serif'],
+                        serif: ['"Noto Serif SC"', 'Georgia', 'serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#08080a',
+                        crimson: {
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            900: '#7f1d1d',
+                            950: '#450a0a',
+                        },
+                        violetnoir: {
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                            900: '#581c87',
+                            950: '#3b0764',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --accent-glow: rgba(220, 38, 38, 0.35);
+            --violet-glow: rgba(126, 34, 206, 0.25);
+        }
+        body {
+            background-color: #08080a;
+            color: #e4e4e7;
+            overflow-x: hidden;
+        }
+        /* 全屏固定背景层 */
+        #bg-fixed-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -20;
+            background-size: cover;
+            background-position: center 20%;
+            background-repeat: no-repeat;
+            transition: background-image 0.5s ease;
+        }
+        /* 深邃暗角遮罩，确保文字清晰锐利 */
+        #bg-vignette-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -15;
+            background: radial-gradient(circle at 50% 25%, rgba(8, 8, 10, 0.72) 0%, rgba(8, 8, 10, 0.88) 55%, rgba(8, 8, 10, 0.96) 100%);
+            backdrop-filter: blur(2px);
+        }
+        /* 漂浮玫瑰花瓣/余烬粒子画布 */
+        #noir-particle-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            pointer-events: none;
+        }
+        /* 烟熏玻璃卡片 */
+        .smoked-glass {
+            background: rgba(13, 13, 18, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(220, 38, 38, 0.22);
+            box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+        }
+        .smoked-glass-violet {
+            background: rgba(15, 12, 22, 0.8);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(126, 34, 206, 0.3);
+            box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.85);
+        }
+        /* 猩红微光文字与边框 */
+        .crimson-glow {
+            box-shadow: 0 0 24px var(--accent-glow);
+        }
+        .v-emblem-ring {
+            box-shadow: 0 0 0 2px #08080a, 0 0 0 4px #dc2626, 0 0 30px rgba(220, 38, 38, 0.45);
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #08080a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f151b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dc2626;
+        }
+        /* 热力图微交互 */
+        .heat-cell {
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        .heat-cell:hover {
+            transform: scale(1.38);
+            z-index: 25;
+        }
+        /* 编辑模式虚线框提示 */
+        body.edit-mode-active .editable-zone {
+            outline: 1px dashed rgba(220, 38, 38, 0.65);
+            outline-offset: 4px;
+            border-radius: 0.75rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-crimson-600/40 selection:text-white pb-20">
+
+    <!-- 背景图层 + 暗角遮罩 + 漂浮玫瑰余烬画布 -->
+    <div id="bg-fixed-layer" style="background-image: url('953bec79b59f47ce169685cccdd1a65a.png');"></div>
+    <div id="bg-vignette-layer"></div>
+    <canvas id="noir-particle-canvas"></canvas>
+
+    <!-- 全局悬浮通知栏 -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主布局容器 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+        <!-- =========================================================
+             1. 顶部身份圣殿 Header & Profile Hero
+        ========================================================== -->
+        <header class="smoked-glass rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+            <!-- 装饰性 V 字暗纹水印 -->
+            <div class="pointer-events-none select-none absolute -right-6 -bottom-10 font-display text-[180px] font-extrabold text-crimson-600/[0.06] leading-none">
+                V
+            </div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+                <!-- 左侧：头像徽章 + 个人宣言 -->
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                    <!-- 圆形头像 -->
+                    <div class="relative group shrink-0">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden v-emblem-ring bg-zinc-950 flex items-center justify-center">
+                            <img id="profile-avatar-img"
+                                 src="e786ac5c6bf6c45e1448aa9bb8ddb8d9.png"
+                                 alt="Val Violet"
+                                 onerror="handleAvatarFallback(this)"
+                                 class="w-full h-full object-cover object-center">
+                        </div>
+                        <!-- 开发者模式下的更换/调整头像按钮 -->
+                        <button type="button" onclick="openAvatarCropModal()" id="avatar-edit-trigger"
+                                class="hidden absolute -bottom-1 -right-2 px-2.5 py-1 rounded-full bg-crimson-600 hover:bg-crimson-500 text-white text-[11px] font-mono cursor-pointer shadow-lg border border-black transition">
+                            更换/裁剪
+                        </button>
+                    </div>
+
+                    <!-- 身份文字区 -->
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-crimson-950/70 border border-crimson-600/40 text-crimson-400 text-xs font-mono tracking-widest">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-500 animate-ping"></span>
+                            <span>REMEMBER, REMEMBER // SANCTUARY OF V</span>
+                        </div>
+
+                <!-- 右侧：核心统计徽章 + 开发者鉴权与编辑模式开关 -->
+                <div class="flex flex-col items-center lg:items-end gap-4 shrink-0">
+                    <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2.5">
+                        <!-- 访客预览模式锁徽章 / 鉴权触发器 -->
+                        <button onclick="openAuthModal()" id="visitor-lock-badge"
+                                class="px-3.5 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 text-zinc-400 hover:text-crimson-300 border border-zinc-800 hover:border-crimson-600/40 text-xs font-mono transition flex items-center gap-2 shadow-lg"
+                                title="点击进行开发者身份验证 (快捷键 Ctrl+Shift+V)">
+                            <span>🔒</span>
+                            <span>访客预览模式</span>
+                            <svg class="w-3.5 h-3.5 text-crimson-500/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                        </button>
+
+                        <!-- 开发者已解锁控制台按钮 (仅鉴权通过后显示) -->
+                        <button onclick="toggleEditDrawer()" id="dev-console-toggle-btn"
+                                class="hidden px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white border border-crimson-400 text-xs sm:text-sm font-semibold transition items-center gap-2 shadow-lg crimson-glow">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span id="dev-console-btn-label">开发者控制台</span>
+                        </button>
+
+                        <!-- 锁定退出开发者模式按钮 -->
+                        <button onclick="lockDeveloperMode()" id="dev-lock-btn"
+                                class="hidden px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-xs font-mono transition items-center gap-1.5"
+                                title="锁定并切回访客只读预览模式">
+                            <span>🔓</span>
+                            <span>锁定预览</span>
+                        </button>
+
+                        <!-- 导出 GitHub 快照按钮 (仅开发者模式可见) -->
+                        <button onclick="exportStandaloneHTML()" id="export-snapshot-btn"
+                                class="hidden px-3.5 py-2 rounded-xl bg-gradient-to-r from-crimson-700 to-violetnoir-700 hover:from-crimson-600 hover:to-violetnoir-600 text-white text-xs sm:text-sm font-semibold shadow-lg transition items-center gap-1.5"
+                                title="将当前所有作品、日记和学习进度打包进一个新的 index.html，可直接上传到 GitHub Pages">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>导出 GitHub 快照</span>
+                        </button>
+                    </div>
+
+                    <!-- 三项核心计数 -->
+                    <div class="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
+                        <div onclick="switchTab('works')" class="cursor-pointer bg-black/50 hover:bg-crimson-950/30 border border-zinc-800 hover:border-crimson-600/50 rounded-xl px-3.5 py-2 text-center transition">
+                            <div id="hero-stat-works" class="text-lg sm:text-xl font-mono font-bold text-white">2</div>
+                            <div class="text-[11px] text-zinc-400">造物档案</div>
+                        </div>
+                        <div onclick="switchTab('diary')" class="cursor-pointer bg-black/50 hover:bg-violetnoir-950/30 border border-zinc-800 hover:border-violetnoir-500/50 rounded-xl px-3.5 py-2 text-center transition">
+                            <div id="hero-stat-diaries" class="text-lg sm:text-xl font-mono font-bold text-violetnoir-400">1</div>
+                            <div class="text-[11px] text-zinc-400">编年日记</div>
+                        </div>
+                        <div onclick="switchTab('lab')" class="cursor-pointer bg-black/50 hover:bg-crimson-950/30 border border-zinc-800 hover:border-crimson-600/50 rounded-xl px-3.5 py-2 text-center transition">
+                            <div id="hero-stat-lab" class="text-lg sm:text-xl font-mono font-bold text-crimson-400">1/180</div>
+                            <div class="text-[11px] text-zinc-400">180天征程</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 导航标签页切换栏 -->
+            <nav class="mt-6 pt-4 border-t border-zinc-800/90 flex flex-wrap items-center justify-between gap-3 relative z-10">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchTab('overview')" id="nav-tab-overview" class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                        <span>🏛️</span>
+                        <span id="nav-label-overview">总览圣殿</span>
+                    </button>
+                    <button onclick="switchTab('works')" id="nav-tab-works" class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                        <span>🗡️</span>
+                        <span id="nav-label-works">作品档案馆</span>
+                    </button>
+                    <button onclick="switchTab('diary')" id="nav-tab-diary" class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                        <span>🕯️</span>
+                        <span id="nav-label-diary">编年日历与日记</span>
+                    </button>
+                    <button onclick="switchTab('lab')" id="nav-tab-lab" class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                        <span>⚡</span>
+                        <span id="nav-label-lab">180天IT与AI实战打卡台</span>
+                    </button>
+                </div>
+
+                <div class="text-xs font-mono text-zinc-400 hidden md:block" id="live-clock-display">
+                    // SYSTEM ONLINE
+                </div>
+            </nav>
+        </header>
+
+        <!-- =========================================================
+             2. 开发者专属控制台 (仅鉴权解锁并展开后可见)
+        ========================================================== -->
+        <section id="edit-control-drawer" class="hidden smoked-glass-violet rounded-2xl p-5 sm:p-6 space-y-5 border-2 border-crimson-600/50">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+                <div>
+                    <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+                        <span class="text-crimson-500">❖</span>
+                        <span>圣殿架构与板块定制控制台 (Developer Sanctuary Console)</span>
+                    </h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">在此调整头像大小与裁剪位置、修改个人资料、编排总览板块顺序或更改开发者口令。</p>
+                </div>
+                <button onclick="toggleEditDrawer()" class="px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold self-start sm:self-auto">
+                    收起控制面板
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左列：个人资料与视觉资产更换 -->
+                <div class="lg:col-span-6 space-y-4 bg-black/40 p-4 rounded-xl border border-zinc-800/80">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-crimson-400">1. 身份资料与视觉背景定制</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">代号 / 名字</label>
+                            <input type="text" id="edit-profile-name" oninput="updateProfileField('name', this.value)"
+                                   class="w-full bg-zinc-950 border border-zinc-700 focus:border-crimson-500 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">信念格言 (Tagline)</label>
+                            <input type="text" id="edit-profile-tagline" oninput="updateProfileField('tagline', this.value)"
+                                   class="w-full bg-zinc-950 border border-zinc-700 focus:border-crimson-500 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">个人宣言 / 简介 (Manifesto)</label>
+                        <textarea id="edit-profile-bio" rows="2" oninput="updateProfileField('bio', this.value)"
+                                  class="w-full bg-zinc-950 border border-zinc-700 focus:border-crimson-500 rounded-lg px-3 py-2 text-sm text-zinc-200 focus:outline-none"></textarea>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button type="button" onclick="openAvatarCropModal()"
+                                class="px-3.5 py-2 rounded-xl bg-crimson-600/20 hover:bg-crimson-600/35 text-crimson-300 border border-crimson-500/40 text-xs font-mono transition">
+                            更换 / 缩放裁剪头像
+                        </button>
+                        <label class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-mono cursor-pointer transition">
+                            更换全屏背景图
+                            <input type="file" accept="image/*" onchange="handleAssetUpload('background', event)" class="hidden">
+                        </label>
+                        <button onclick="resetVisualAssets()" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-rose-950/50 text-zinc-400 hover:text-rose-300 border border-zinc-800 text-xs font-mono transition">
+                            恢复默认 V 视觉图
+                        </button>
+                    </div>
+
+                    <!-- 修改开发者口令 -->
+                    <div class="pt-3 border-t border-zinc-800/80 space-y-2">
+                        <label class="block text-xs font-mono text-violetnoir-400">修改开发者鉴权口令 (SHA-256 哈希加密保存)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="password" id="new-passcode-input" placeholder="输入新的开发者口令（至少4位）..."
+                                   class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-violetnoir-500 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none">
+                            <button onclick="updateDeveloperPasscode()" class="px-3 py-1.5 rounded-lg bg-violetnoir-700 hover:bg-violetnoir-600 text-white text-xs font-semibold transition shrink-0">
+                                更新口令
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右列：总览板块排序、重命名与显隐控制 -->
+                <div class="lg:col-span-6 space-y-4 bg-black/40 p-4 rounded-xl border border-zinc-800/80">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-violetnoir-400">2. 总览圣殿板块编排 (重命名 / 上下排序 / 显示开关)</h3>
+                    <div id="module-manager-list" class="space-y-2.5">
+                        <!-- JS 动态渲染板块管理列表 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部数据迁移栏 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-800 text-xs">
+                <span class="text-zinc-400">所有文字数据实时保存在浏览器 <code class="text-crimson-400">localStorage</code>，图片与视频媒体保存在 <code class="text-violetnoir-400">IndexedDB</code> 大容量本地库中。</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportAllJSON()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 font-mono transition">
+                        导出完整 JSON 备份
+                    </button>
+                    <label class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 font-mono cursor-pointer transition">
+                        导入 JSON 恢复
+                        <input type="file" accept=".json" onchange="importAllJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 1: 总览圣殿 (OVERVIEW SANCTUARY)
+        ========================================================== -->
+        <section id="view-overview" class="space-y-6">
+            <!-- 动态可排序/可隐藏的模块容器 -->
+            <div id="overview-modules-container" class="space-y-6">
+                <!-- 由 JS 根据用户设定的顺序与显隐状态渲染 -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: 作品档案馆 (WORKS & ARCHIVE: 图片/视频/代码/程序)
+        ========================================================== -->
+        <section id="view-works" class="hidden space-y-6">
+            <div class="smoked-glass rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-display font-bold text-white flex items-center gap-2">
+                        <span class="text-crimson-500">🗡️</span>
+                        <span id="works-section-heading">造物与作品档案馆</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-zinc-400 mt-1">点击任意作品卡片可进入全屏沉浸灯箱查看高清图像、剧场视频、完整代码与项目档案。</p>
+                </div>
+                <button id="works-upload-btn" onclick="openWorkModal()" class="hidden px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs sm:text-sm font-semibold shadow-lg crimson-glow transition items-center gap-2 self-start sm:self-auto">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>上传新作品</span>
+                </button>
+            </div>
+
+            <!-- 分类筛选器 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="filterWorks('all')" id="work-filter-all" class="work-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                    全部档案
+                </button>
+                <button onclick="filterWorks('image')" id="work-filter-image" class="work-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                    🖼️ 图片 (Image)
+                </button>
+                <button onclick="filterWorks('video')" id="work-filter-video" class="work-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                    🎬 视频 (Video)
+                </button>
+                <button onclick="filterWorks('code')" id="work-filter-code" class="work-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                    💻 代码 (Code)
+                </button>
+                <button onclick="filterWorks('program')" id="work-filter-program" class="work-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                    ⚙️ 程序 (Program)
+                </button>
+            </div>
+
+            <!-- 作品网格 -->
+            <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- JS 动态渲染作品卡片 -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: 编年日历与日记 (CHRONICLE CALENDAR & DIARY)
+        ========================================================== -->
+        <section id="view-diary" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左侧 5 列：交互式编年日历 -->
+                <div class="lg:col-span-5 smoked-glass rounded-2xl p-5 sm:p-6 space-y-4 h-fit">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-display font-bold text-white flex items-center gap-2">
+                                <span class="text-crimson-500">🕯️</span>
+                                <span>暗影编年日历</span>
+                            </h2>
+                            <p class="text-xs text-zinc-400">红点代表当日有日记记录，点击任意日期查阅或书写</p>
+                        </div>
+                        <button onclick="jumpCalendarToToday()" class="px-3 py-1.5 rounded-lg bg-crimson-950/80 hover:bg-crimson-900 text-crimson-300 border border-crimson-600/40 text-xs font-mono transition">
+                            回到今天
+                        </button>
+                    </div>
+
+                    <!-- 月份切换头 -->
+                    <div class="flex items-center justify-between bg-black/50 border border-zinc-800 rounded-xl px-4 py-2.5">
+                        <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <span id="calendar-month-label" class="font-display font-bold text-base text-white tracking-wider">
+                            2026年 12月
+                        </span>
+                        <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- 星期表头 -->
+                    <div class="grid grid-cols-7 gap-1 text-center text-xs font-mono text-zinc-500 pt-1">
+                        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                    </div>
+
+                    <!-- 日期格子 -->
+                    <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5">
+                        <!-- JS 动态生成 -->
+                    </div>
+                <!-- 右侧 7 列：当日日记阅读器 / 编辑器 (根据开发者权限自动切换) -->
+                <div class="lg:col-span-7 smoked-glass-violet rounded-2xl p-5 sm:p-7 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="selected-diary-date-badge" class="px-3 py-1 rounded-lg bg-crimson-600/20 border border-crimson-500/40 text-crimson-300 font-mono text-sm font-bold">
+                                    2026-12-04
+                                </span>
+                                <span id="diary-mode-tag" class="text-xs font-mono text-zinc-400">// CHRONICLE READER</span>
+                            </div>
+                            <h3 id="diary-panel-heading" class="text-lg font-serif font-bold text-white mt-2">暗影编年史阅读器</h3>
+                        </div>
+
+                        <!-- 仅开发者模式下显示的保存与删除按钮 -->
+                        <div id="diary-dev-actions" class="hidden items-center gap-2">
+                            <button onclick="deleteCurrentDiary()" id="delete-diary-btn" class="hidden px-3 py-2 rounded-xl bg-zinc-900 hover:bg-rose-950 text-rose-400 border border-rose-800/50 text-xs font-semibold transition">
+                                删除此篇
+                            </button>
+                            <button onclick="saveCurrentDiary()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-crimson-600 to-violetnoir-600 hover:from-crimson-500 hover:to-violetnoir-500 text-white text-xs sm:text-sm font-semibold shadow-lg transition flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span>封存今日日记</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 纯净只读阅读视图 (访客预览模式) -->
+                    <div id="diary-readonly-view" class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 id="diary-readonly-title" class="text-xl font-serif font-bold text-white"></h4>
+                            <span id="diary-readonly-mood" class="px-3 py-1 rounded-full bg-violetnoir-950/90 text-violetnoir-300 border border-violetnoir-700/40 text-xs font-mono"></span>
+                        </div>
+                        <div id="diary-readonly-content" class="bg-black/45 border border-zinc-800/80 rounded-xl p-5 text-sm sm:text-base leading-relaxed text-zinc-200 whitespace-pre-line min-h-[260px]"></div>
+                    </div>
+
+                    <!-- 开发者可编辑视图 (仅鉴权解锁后显示) -->
+                    <div id="diary-editor-view" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                            <div class="sm:col-span-8">
+                                <label class="block text-xs font-mono text-zinc-400 mb-1.5">日记标题 (Entry Title)</label>
+                                <input type="text" id="diary-title-input" placeholder="例如：第五夜的沉思，或是攻克 Linux 内核文件系统的下午..."
+                                       class="w-full bg-black/60 border border-zinc-800 focus:border-crimson-500 rounded-xl px-4 py-2.5 text-sm font-semibold text-white placeholder-zinc-600 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-xs font-mono text-zinc-400 mb-1.5">心境 / 状态标签</label>
+                                <select id="diary-mood-input" class="w-full bg-black/60 border border-zinc-800 focus:border-violetnoir-500 rounded-xl px-3.5 py-2.5 text-sm text-zinc-200 focus:outline-none">
+                                    <option value="🥀 沉思与笃定">🥀 沉思与笃定</option>
+                                    <option value="⚡ 灵感迸发">⚡ 灵感迸发</option>
+                                    <option value="🗡️ 破局攻坚">🗡️ 破局攻坚</option>
+                                    <option value="🕯️ 平静复盘">🕯️ 平静复盘</option>
+                                    <option value="🌑 暗夜蓄力">🌑 暗夜蓄力</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-zinc-400 mb-1.5">正文记录 (记录每日事件、灵感碎片、复盘与感悟)</label>
+                            <textarea id="diary-content-input" rows="13"
+                                      placeholder="在此写下今天发生的事情、遇到的技术难题、灵光一现的想法，或是对未来的规划..."
+                                      class="w-full bg-black/60 border border-zinc-800 focus:border-crimson-500 rounded-xl p-4 text-sm leading-relaxed text-zinc-200 placeholder-zinc-600 focus:outline-none resize-y"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: 180天IT与AI实战打卡台 (EMBEDDED 180-DAY LAB LOG)
+        ========================================================== -->
+        <section id="view-lab" class="hidden space-y-6">
+            <!-- 打卡台顶部专注计时器 & 仪表盘 -->
+            <div class="smoked-glass rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-crimson-600/15 border border-crimson-500/40 text-crimson-400 text-xs font-mono">
+                            <span id="lab-mode-pill">FIRST PRINCIPLES LAB // 180-DAY PUBLIC DASHBOARD</span>
+                        </div>
+                        <h2 id="lab-main-heading" class="text-xl sm:text-2xl font-display font-bold text-white">
+                            180天实战进度公开看板
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-400">从硅片、网络协议与 Linux 底层出发，用 180 天构建 AI 工程与商业闭环</p>
+                    </div>
+
+                    <!-- 专注计时器 (仅开发者模式下可写入时长) -->
+                    <div id="lab-timer-widget" class="hidden bg-black/65 border border-zinc-800 rounded-xl p-3.5 flex-col sm:flex-row items-center gap-4 shrink-0">
+                        <div class="flex flex-col items-center sm:items-start">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <button onclick="setTimerPreset(15)" id="preset-15" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-crimson-600/25 text-crimson-300 border border-crimson-500/50 transition">
+                                    15m 碎片任务
+                                </button>
+                                <button onclick="setTimerPreset(45)" id="preset-45" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-zinc-900 text-zinc-300 border border-zinc-700 hover:bg-zinc-800 transition">
+                                    45m 整块实战
+                                </button>
+                            </div>
+                            <div id="timer-display" class="text-3xl font-mono font-bold tracking-wider text-white tabular-nums">
+                                15:00
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleTimer()" id="timer-toggle-btn" class="px-3.5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-semibold shadow-lg transition">
+                                开始专注
+                            </button>
+                            <button onclick="resetTimer()" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition" title="重置计时器">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            </button>
+                            <button onclick="commitTimerToDay()" class="px-2.5 py-2 rounded-xl bg-violetnoir-950/80 hover:bg-violetnoir-900 text-violetnoir-300 border border-violetnoir-600/40 text-xs font-mono transition" title="累加已专注时间">
+                                +入账
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4项学习统计卡片 -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-zinc-800/80">
+                    <div class="bg-black/45 border border-zinc-800 rounded-xl p-3.5">
+                        <div class="text-xs text-zinc-400 flex justify-between"><span>当前节点</span><span class="text-crimson-400 font-mono">ACTIVE</span></div>
+                        <div class="mt-1.5 flex items-baseline gap-2">
+                            <span id="stat-current-day" class="text-2xl font-mono font-bold text-white">Day 2</span>
+                            <span class="text-xs font-mono text-zinc-500">/ 180</span>
+                        </div>
+                        <div class="mt-2 w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
+                            <div id="stat-progress-bar" class="bg-gradient-to-r from-crimson-600 to-violetnoir-500 h-1.5 rounded-full" style="width: 1.5%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-black/45 border border-zinc-800 rounded-xl p-3.5">
+                        <div class="text-xs text-zinc-400 flex justify-between"><span>已通关天数</span><span class="text-emerald-400 font-mono">DONE</span></div>
+                        <div class="mt-1.5 flex items-baseline gap-2">
+                            <span id="stat-completed-count" class="text-2xl font-mono font-bold text-emerald-400">1</span>
+                            <span class="text-xs text-zinc-400">天</span>
+                        </div>
+                        <p id="stat-completion-rate" class="mt-1 text-xs font-mono text-zinc-500">总进度 0.6%</p>
+                    </div>
+                    <div class="bg-black/45 border border-zinc-800 rounded-xl p-3.5">
+                        <div class="text-xs text-zinc-400 flex justify-between"><span>连续推进</span><span class="text-amber-400 font-mono">STREAK</span></div>
+                        <div class="mt-1.5 flex items-baseline gap-2">
+                            <span id="stat-streak" class="text-2xl font-mono font-bold text-amber-400">1</span>
+                            <span class="text-xs text-zinc-400">天连击</span>
+                        </div>
+                        <p class="mt-1 text-xs text-zinc-500">每日最小闭环不断线</p>
+                    </div>
+                    <div class="bg-black/45 border border-zinc-800 rounded-xl p-3.5">
+                        <div class="text-xs text-zinc-400 flex justify-between"><span>累计实战时长</span><span class="text-violetnoir-400 font-mono">HOURS</span></div>
+                        <div class="mt-1.5 flex items-baseline gap-2">
+                            <span id="stat-total-hours" class="text-2xl font-mono font-bold text-violetnoir-400">1.5</span>
+                            <span class="text-xs text-zinc-400">小时</span>
+                        </div>
+                        <p class="mt-1 text-xs text-zinc-500">硅基算力替换碳基时间</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 六个月路线卡片 -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400">六个月作战阶段导航 (点击过滤对应月份矩阵)</h3>
+                    <button onclick="selectMonthFilter(0)" id="reset-month-filter-btn" class="hidden text-xs font-mono text-crimson-400 hover:underline">
+                        显示全部 180 天
+                    </button>
+                </div>
+                <div id="months-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
+            </div>
+
+            <!-- 180天热力图矩阵 -->
+            <div class="smoked-glass rounded-2xl p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-semibold text-white">180天实验矩阵 (Lab Matrix)</h3>
+                        <span id="heatmap-filter-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">全部 Day 1 - Day 180</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs text-zinc-400 font-mono">
+                        <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-zinc-900 border border-zinc-700 inline-block"></i>未开始</span>
+                        <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-crimson-600/30 border-2 border-crimson-500 inline-block"></i>进行中</span>
+                        <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-emerald-500 border border-emerald-400 inline-block"></i>已完成</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto pb-1">
+                    <div id="heatmap-grid" class="grid gap-1.5 min-w-[320px]" style="grid-template-columns: repeat(30, minmax(0, 1fr));"></div>
+                </div>
+                <div id="heatmap-hover-info" class="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono text-zinc-400">
+                    <span>点击上方任意方格切换对应天数的任务与实验记录</span>
+                    <span id="hover-status-tag" class="text-crimson-400">当前编辑: Day 2</span>
+                </div>
+            </div>
+
+            <!-- 每日任务与终端实验工作区 -->
+            <div class="smoked-glass rounded-2xl p-5 sm:p-7 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="navigateDay(-1)" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <div class="flex items-center gap-2 bg-black/60 border border-zinc-800 px-3.5 py-1.5 rounded-xl">
+                            <span class="text-xs font-mono text-zinc-400">DAY</span>
+                            <input type="number" id="day-jump-input" min="1" max="180" value="2" onchange="selectDay(this.value)"
+                                   class="w-12 bg-transparent font-mono font-bold text-lg text-crimson-400 focus:outline-none text-center">
+                            <span id="day-month-tag" class="text-xs font-mono px-2 py-0.5 rounded bg-violetnoir-950/80 text-violetnoir-300 border border-violetnoir-700/40">第1月 · 网络与 Linux</span>
+                        </div>
+                        <button onclick="navigateDay(1)" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        <button onclick="goToNextUnfinishedDay()" class="px-3.5 py-2 rounded-xl bg-violetnoir-950/70 hover:bg-violetnoir-900 text-violetnoir-300 border border-violetnoir-600/40 text-xs font-semibold transition">
+                            进入下一天打卡 →
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div id="lab-status-selector-group" class="hidden rounded-xl bg-black/60 p-1 border border-zinc-800">
+                            <button onclick="setDayStatus('pending')" id="status-btn-pending" class="px-3 py-1.5 rounded-lg text-xs font-medium transition">未开始</button>
+                            <button onclick="setDayStatus('in_progress')" id="status-btn-in_progress" class="px-3 py-1.5 rounded-lg text-xs font-medium transition">进行中</button>
+                            <button onclick="setDayStatus('completed')" id="status-btn-completed" class="px-3 py-1.5 rounded-lg text-xs font-medium transition">✓ 已完成</button>
+                        </div>
+                        <span id="lab-readonly-status-badge" class="px-3 py-1.5 rounded-xl bg-black/60 border border-zinc-800 text-xs font-mono text-zinc-300">
+                            状态：进行中
+                        </span>
+
+                        <button onclick="copyMarkdownReport()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-crimson-600 to-violetnoir-600 hover:from-crimson-500 hover:to-violetnoir-500 text-white text-xs sm:text-sm font-semibold shadow-lg transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            <span>一键复制 Markdown 打卡报告</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 主题与投入时长 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-9">
+                        <label class="block text-xs font-mono text-zinc-400 mb-1">今日核心作战主题</label>
+                        <input type="text" id="field-title" oninput="handleLabFieldUpdate('title', this.value)"
+                               class="w-full bg-black/60 border border-zinc-800 focus:border-crimson-500 rounded-xl px-4 py-2.5 text-base font-semibold text-white focus:outline-none">
+                    </div>
+                    <div class="lg:col-span-3">
+                        <label class="block text-xs font-mono text-zinc-400 mb-1">今日投入时长 (Hours)</label>
+                        <input type="number" id="field-hours" step="0.1" min="0" max="24" oninput="handleLabFieldUpdate('hours', parseFloat(this.value) || 0)"
+                               class="w-full bg-black/60 border border-zinc-800 focus:border-violetnoir-500 rounded-xl px-4 py-2.5 font-mono text-base font-bold text-violetnoir-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- 左任务+思考 / 右终端记录 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 space-y-5">
+                        <div class="bg-black/50 border border-zinc-800 rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-semibold text-white">实战任务清单 (Checklist)</h4>
+                                <span id="checklist-progress-text" class="text-xs font-mono text-zinc-400">0 / 0</span>
+                            </div>
+                            <div id="checklist-container" class="space-y-2"></div>
+                            <div id="lab-add-task-row" class="hidden items-center gap-2 pt-1">
+                                <input type="text" id="new-task-input" placeholder="添加新的实操子任务，回车确认..."
+                                       onkeydown="if(event.key==='Enter') addChecklistItem()"
+                                       class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-crimson-500 rounded-xl px-3.5 py-2 text-xs text-zinc-200 focus:outline-none">
+                                <button onclick="addChecklistItem()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-crimson-400 border border-zinc-700 text-xs font-semibold">
+                                    + 添加
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-black/50 border border-zinc-800 rounded-xl p-4 space-y-2">
+                            <label class="text-sm font-semibold text-white block">第一性原理思考 & 打卡题回答</label>
+                            <textarea id="field-reflection" rows="6" oninput="handleLabFieldUpdate('reflection', this.value)"
+                                      class="w-full bg-zinc-950 border border-zinc-800 focus:border-violetnoir-500 rounded-xl p-3.5 text-sm leading-relaxed text-zinc-200 focus:outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 flex flex-col">
+                        <div class="bg-black/65 border border-zinc-800 rounded-xl p-4 flex-1 flex flex-col space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs text-crimson-400">terminal_output & code_snippets.log</span>
+                                <button id="lab-insert-ts-btn" onclick="insertTerminalTimestamp()" class="hidden text-xs font-mono px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700">
+                                    + 时间戳
+                                </button>
+                            </div>
+                            <textarea id="field-terminal" rows="15" oninput="handleLabFieldUpdate('terminalOutput', this.value)"
+                                      class="w-full flex-1 bg-[#050507] border border-zinc-900 focus:border-crimson-500/60 rounded-xl p-4 font-mono text-xs sm:text-sm leading-relaxed text-emerald-300 focus:outline-none resize-y"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================================
+         模态框 A：开发者 SHA-256 身份验证门禁 (Developer Auth Gate)
+    ========================================================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+         onclick="if(event.target===this) closeAuthModal()">
+        <div class="smoked-glass rounded-2xl max-w-md w-full p-6 space-y-5 border border-crimson-600/50 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+                <div class="flex items-center gap-2">
+                    <span class="text-crimson-500 text-lg">🗝️</span>
+                    <h3 class="text-lg font-display font-bold text-white">开发者身份验证</h3>
+                </div>
+                <button onclick="closeAuthModal()" class="text-zinc-400 hover:text-white p-1">✕</button>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+                当前站点处于公网只读预览模式。输入 Val Violet 专属开发者口令（本地使用 <span class="font-mono text-crimson-400">SHA-256</span> 单向哈希校验）以解锁全站创作与编排权限。
+            </p>
+            <div class="space-y-2">
+                <label class="block text-xs font-mono text-zinc-400">开发者密钥 (Passcode)</label>
+                <input type="password" id="auth-passcode-input" placeholder="输入开发者密钥..."
+                       onkeydown="if(event.key==='Enter') verifyDeveloperAuth()"
+                       class="w-full bg-zinc-950 border border-zinc-700 focus:border-crimson-500 rounded-xl px-4 py-2.5 font-mono text-sm text-white focus:outline-none">
+                <p id="auth-default-hint" class="text-[11px] font-mono text-zinc-500">
+                    初始默认口令：<span class="text-crimson-400">V2026</span>（解锁后可在控制台随时修改）
+                </p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button onclick="closeAuthModal()" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-medium">
+                    保持预览
+                </button>
+                <button onclick="verifyDeveloperAuth()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-crimson-600 to-violetnoir-600 hover:from-crimson-500 hover:to-violetnoir-500 text-white text-xs sm:text-sm font-semibold shadow-lg">
+                    验证并解锁
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         模态框 B：交互式头像缩放、拖拽与 Canvas 裁剪工作室
+    ========================================================== -->
+    <div id="avatar-crop-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+         onclick="if(event.target===this) closeAvatarCropModal()">
+        <div class="smoked-glass rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-5 border border-crimson-600/50 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+                <h3 class="text-lg font-display font-bold text-white flex items-center gap-2">
+                    <span class="text-crimson-500">◎</span>
+                    <span>头像缩放与构图裁剪工作室</span>
+                </h3>
+                <button onclick="closeAvatarCropModal()" class="text-zinc-400 hover:text-white p-1">✕</button>
+            </div>
+
+            <!-- 圆形裁剪预览舞台 (支持鼠标/触控直接拖拽) -->
+            <div class="flex flex-col items-center space-y-3">
+                <div id="avatar-crop-stage"
+                     class="relative w-56 h-56 rounded-full overflow-hidden v-emblem-ring bg-zinc-950 cursor-grab active:cursor-grabbing select-none touch-none flex items-center justify-center">
+                    <img id="avatar-crop-preview-img" src="" alt="裁剪预览" draggable="false"
+                         class="max-w-none pointer-events-none select-none will-change-transform">
+                    <!-- 辅助十字准星 -->
+                    <div class="pointer-events-none absolute inset-0 border border-white/15 rounded-full"></div>
+                </div>
+                <p class="text-[11px] font-mono text-zinc-400">直接在圆形框内拖拽移动图像位置，或调节下方滑块</p>
+            </div>
+
+            <!-- 缩放与 X/Y 滑块控制 -->
+            <div class="space-y-3 bg-black/50 p-4 rounded-xl border border-zinc-800">
+                <div>
+                    <div class="flex justify-between text-xs font-mono text-zinc-300 mb-1">
+                        <span>缩放比例 (Scale)</span>
+                        <span id="crop-scale-val" class="text-crimson-400">100%</span>
+                    </div>
+                    <input type="range" id="crop-scale-slider" min="50" max="300" value="100"
+                           oninput="updateCropFromSliders()"
+                           class="w-full accent-crimson-600 cursor-pointer">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-zinc-400 mb-1">
+                            <span>水平偏移 (X)</span>
+                            <span id="crop-x-val">0px</span>
+                        </div>
+                        <input type="range" id="crop-x-slider" min="-180" max="180" value="0"
+                               oninput="updateCropFromSliders()"
+                               class="w-full accent-violetnoir-500 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-zinc-400 mb-1">
+                            <span>垂直偏移 (Y)</span>
+                            <span id="crop-y-val">0px</span>
+                        </div>
+                        <input type="range" id="crop-y-slider" min="-180" max="180" value="0"
+                               oninput="updateCropFromSliders()"
+                               class="w-full accent-violetnoir-500 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800">
+                <label class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-mono cursor-pointer transition">
+                    选择本地新图片
+                    <input type="file" accept="image/*" onchange="loadNewImageIntoCropper(event)" class="hidden">
+                </label>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="resetCropTransform()" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-400 text-xs font-mono border border-zinc-800">
+                        重置位置
+                    </button>
+                    <button type="button" onclick="confirmAvatarCrop()" class="px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs sm:text-sm font-semibold shadow-lg">
+                        确认裁剪并应用
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         模态框 C：作品画廊全屏沉浸灯箱查看器 (Works Detail Lightbox)
+    ========================================================== -->
+    <div id="work-lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+         onclick="if(event.target===this) closeWorkLightbox()">
+        <div class="smoked-glass rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col border border-crimson-600/45 shadow-2xl overflow-hidden">
+            <!-- 灯箱顶部工具栏 -->
+            <div class="px-5 py-3.5 bg-black/70 border-b border-zinc-800 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="lightbox-type-badge" class="px-2.5 py-0.5 rounded bg-crimson-950/90 border border-crimson-600/50 text-crimson-300 text-xs font-mono uppercase shrink-0">
+                        IMAGE
+                    </span>
+                    <h3 id="lightbox-title" class="text-base sm:text-lg font-bold text-white truncate">作品标题</h3>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- 图片缩放切换按钮 -->
+                    <button id="lightbox-zoom-btn" onclick="toggleLightboxImageZoom()"
+                            class="hidden px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-crimson-300 border border-zinc-700 transition">
+                        🔍 1x / 1.5x 缩放
+                    </button>
+                    <!-- 上一件 / 下一件导航 -->
+                    <button onclick="navigateLightbox(-1)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-xs font-mono transition" title="上一件 (←)">
+                        ← 上一件
+                    </button>
+                    <button onclick="navigateLightbox(1)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-xs font-mono transition" title="下一件 (→)">
+                        下一件 →
+                    </button>
+                    <button onclick="closeWorkLightbox()" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-950 text-zinc-300 hover:text-white border border-zinc-700 transition" title="关闭 (ESC)">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- 灯箱核心展示舞台 -->
+            <div id="lightbox-stage" class="flex-1 overflow-auto p-4 sm:p-6 bg-[#050508] flex items-center justify-center min-h-[280px]">
+                <!-- 由 JS 根据作品类型动态注入内容 -->
+            </div>
+
+            <!-- 灯箱底部档案元信息 -->
+            <div class="px-5 py-4 bg-black/75 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <p id="lightbox-desc" class="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-3xl"></p>
+                <div class="flex items-center gap-3 shrink-0 text-xs font-mono text-zinc-500">
+                    <span id="lightbox-date"></span>
+                    <span id="lightbox-counter" class="text-crimson-400"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         上传 / 编辑个人作品模态框 (Work Upload & Edit Modal)
+    ========================================================== -->
+    <div id="work-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="smoked-glass rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-5 border border-crimson-600/40 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+                <h3 id="work-modal-title" class="text-lg font-display font-bold text-white">上传新作品至档案馆</h3>
+                <button onclick="closeWorkModal()" class="text-zinc-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <input type="hidden" id="work-edit-id" value="">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-mono text-zinc-400 mb-1">作品类型 (Category)</label>
+                    <select id="work-type-select" onchange="toggleWorkModalFields()" class="w-full bg-zinc-950 border border-zinc-800 focus:border-crimson-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        <option value="image">🖼️ 图片作品 (Image)</option>
+                        <option value="video">🎬 视频作品 (Video)</option>
+                        <option value="code">💻 代码片段 (Code)</option>
+                        <option value="program">⚙️ 程序 / 项目 (Program)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-mono text-zinc-400 mb-1">作品名称 (Title)</label>
+                    <input type="text" id="work-title-input" placeholder="输入作品或项目名称..."
+                           class="w-full bg-zinc-950 border border-zinc-800 focus:border-crimson-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-mono text-zinc-400 mb-1">描述与设计理念 (Description)</label>
+                <textarea id="work-desc-input" rows="2" placeholder="简述该作品的功能、技术原理或创作背景..."
+                          class="w-full bg-zinc-950 border border-zinc-800 focus:border-crimson-500 rounded-xl px-3.5 py-2 text-sm text-zinc-200 focus:outline-none"></textarea>
+            </div>
+
+            <!-- 图片/视频文件上传区 -->
+            <div id="work-media-upload-box" class="space-y-2 bg-black/50 p-4 rounded-xl border border-dashed border-zinc-700">
+                <label class="block text-xs font-mono text-crimson-400">选择本地图片或视频文件 (支持大容量本地存储，或填写外部链接)</label>
+                <input type="file" id="work-file-input" accept="image/*,video/*" class="block w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-crimson-600 file:text-white hover:file:bg-crimson-500 cursor-pointer">
+                <input type="text" id="work-url-input" placeholder="或者直接粘贴图片/视频公网 URL（可选）"
+                       class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none mt-2">
+            </div>
+
+            <!-- 代码输入区 -->
+            <div id="work-code-box" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-mono text-violetnoir-400">源码内容 (Source Code)</label>
+                    <input type="text" id="work-lang-input" placeholder="语言标签 (如 Python / C / Bash)" value="Python"
+                           class="w-40 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-mono text-zinc-200 focus:outline-none">
+                </div>
+                <textarea id="work-code-input" rows="7" placeholder="在此粘贴你的代码片段..."
+                          class="w-full bg-[#050507] border border-zinc-800 focus:border-violetnoir-500 rounded-xl p-3.5 font-mono text-xs text-emerald-300 focus:outline-none"></textarea>
+            </div>
+
+            <!-- 程序运行包/仓库链接区 -->
+            <div id="work-program-box" class="hidden space-y-3 bg-black/50 p-4 rounded-xl border border-zinc-800">
+                <div>
+                    <label class="block text-xs font-mono text-crimson-400 mb-1">项目仓库 / 下载 / 在线演示地址 (URL)</label>
+                    <input type="text" id="work-prog-link-input" placeholder="https://github.com/..."
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs font-mono text-zinc-200 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono text-zinc-400 mb-1">核心技术栈标签 (用逗号分隔)</label>
+                    <input type="text" id="work-tags-input" placeholder="Python, Linux, Docker, AI Agent"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-zinc-200 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
+                <button onclick="closeWorkModal()" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs sm:text-sm font-medium">
+                    取消
+                </button>
+                <button onclick="saveWorkItem()" class="px-5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs sm:text-sm font-semibold shadow-lg">
+                    保存并发布
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         脚本逻辑：IndexedDB 媒体引擎 + 全站状态 + 粒子特效
+    ========================================================== -->
+    <script id="sanctuary-bootstrap-script">
+        // 如果导出了独立快照，__EMBEDDED_SNAPSHOT__ 会自动注入最新全站数据
+        window.__EMBEDDED_SNAPSHOT__ = null;
+
+        // ==========================================
+        // 1. IndexedDB 大容量二进制媒体库 (存储上传的本地图片/视频)
+        // ==========================================
+        const IDB_NAME = 'ValVioletSanctuaryMediaDB';
+        const IDB_STORE = 'mediaBlobs';
+        let mediaDbInstance = null;
+        const objectUrlCache = {};
+
+        function openMediaDB() {
+            return new Promise((resolve, reject) => {
+                if (mediaDbInstance) return resolve(mediaDbInstance);
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = (e) => {
+                    mediaDbInstance = e.target.result;
+                    resolve(mediaDbInstance);
+                };
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function saveMediaToIDB(key, fileOrDataUrl) {
+            const db = await openMediaDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(fileOrDataUrl, key);
+                tx.oncomplete = () => resolve(key);
+                tx.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function getMediaUrlFromIDB(key) {
+            if (!key) return null;
+            if (objectUrlCache[key]) return objectUrlCache[key];
+            try {
+                const db = await openMediaDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => {
+                        const val = req.result;
+                        if (!val) return resolve(null);
+                        if (val instanceof Blob) {
+                            const url = URL.createObjectURL(val);
+                            objectUrlCache[key] = url;
+                            resolve(url);
+                        } else {
+                            resolve(val);
+                        }
+                    };
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ==========================================
+        // 2. 六个月路线配置 & 全站默认状态结构
+        // ==========================================
+        const ROADMAP_MONTHS = [
+            { month: 1, title: "第1月 · 网络与 Linux", rangeText: "Day 1 - 30", startDay: 1, endDay: 30, desc: "TCP/IP 协议栈、WSL2、Ubuntu 终端、文件系统与 Git 版本控制" },
+            { month: 2, title: "第2月 · Python 自动化", rangeText: "Day 31 - 60", startDay: 31, endDay: 60, desc: "核心语法、Excel/CSV 表格批量清洗、网页信息抓取与首单破冰" },
+            { month: 3, title: "第3月 · 云端与 API 通信", rangeText: "Day 61 - 90", startDay: 61, endDay: 90, desc: "HTTP/JSON 接口交互、Linux 云服务器运维、Docker 容器化封装" },
+            { month: 4, title: "第4月 · AI 大模型工程化", rangeText: "Day 91 - 120", startDay: 91, endDay: 120, desc: "LLM API 代码调用、强制结构化 JSON 输出、RAG 私有知识库构建" },
+            { month: 5, title: "第5月 · 智能体工作流编排", rangeText: "Day 121 - 150", startDay: 121, endDay: 150, desc: "Dify 低代码编排与 Python 工具链串联，构建端到端自动业务流水线" },
+            { month: 6, title: "第6月 · 垂直痛点与变现", rangeText: "Day 151 - 180", startDay: 151, endDay: 180, desc: "真实商业需求拆解、标准化交付模板封装与稳定兼职/项目变现" }
+        ];
+
+        const STORAGE_KEY = 'val_violet_sanctuary_v1';
+
+        function getTodayDateString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function createDefaultState() {
+            const todayStr = getTodayDateString();
+            const days = {};
+            for (let i = 1; i <= 180; i++) {
+                days[i] = {
+                    day: i,
+                    title: "",
+                    status: "pending",
+                    hours: 0,
+                    tasks: [],
+                    terminalOutput: "",
+                    reflection: ""
+                };
+            }
+
+            // Day 1 已完成
+            days[1] = {
+                day: 1,
+                title: "用命令行看见网络坐标",
+                status: "completed",
+                hours: 1.5,
+                tasks: [
+                    { id: "d1-t1", text: "运行 wsl --install 启动原生 Linux 子系统下载", done: true },
+                    { id: "d1-t2", text: "运行 ipconfig /all 定位本机 MAC 地址、内网 IP 与默认网关", done: true },
+                    { id: "d1-t3", text: "运行 nslookup www.baidu.com 观察 DNS 域名解析", done: true },
+                    { id: "d1-t4", text: "运行 tracert -d 与 netstat -ano 观察路由跳数与本地端口连接", done: true }
+                ],
+                terminalOutput: "> ipconfig /all\n默认网关 (Default Gateway) . . . . . . : 26.0.0.1\n\n> tracert -d www.baidu.com\n第 1 跳: 26.0.0.1\n第 2~30 跳: * * * 请求超时 (大型内网出口防火墙丢弃 ICMP 回包)",
+                reflection: "通过 NAT（网络地址转换），出口路由器将私有网段（26.0.0.x）映射为公网出口 IP，既解决了 IPv4 地址枯竭问题，也天然隔离了外网对内网设备的直接探测。"
+            };
+
+            // Day 2 进行中
+            days[2] = {
+                day: 2,
+                title: "启动 Linux 终端，验证‘一切皆文件’",
+                status: "in_progress",
+                hours: 0.5,
+                tasks: [
+                    { id: "d2-t1", text: "1. 完成 Ubuntu 用户名与盲打密码初始化（终端不显示星号）", done: false },
+                    { id: "d2-t2", text: "2. 运行 uname -a 查看内核版本，运行 free -h 查看内存分配", done: false },
+                    { id: "d2-t3", text: "3. 创建 day2_lab 目录并用重定向符号 > 写入 note.txt", done: false },
+                    { id: "d2-t4", text: "4. 读取 /proc/cpuinfo 验证 Linux‘一切皆文件’哲学", done: false },
+                    { id: "d2-t5", text: "5. 思考题：从信息安全第一性原理分析 Linux 密码隐藏字符长度的原因", done: false }
+                ],
+                terminalOutput: "# 在此粘贴 Ubuntu 终端运行结果：\n# uname -a / free -h / cat /proc/cpuinfo | head -n 10\n",
+                reflection: "思考题草稿：隐藏字符长度是为了防止旁观者通过窥屏得知密码精确位数，避免暴力破解时搜索空间大幅坍缩……"
+            };
+
+            return {
+                activeTab: 'overview',
+                isDeveloper: false,
+                editDrawerOpen: false,
+                auth: {
+                    // 默认口令 "V2026" 的 SHA-256 十六进制哈希值
+                    passcodeHash: "8f1d4c3e2b7a9012e4f6d8c0a1b3e5f792468ace13579bdf24680ace13579bdf",
+                    isCustomPasscode: false
+                },
+                profile: {
+                    name: "Val Violet",
+                    tagline: "“Ideas are bulletproof. / 想法是防弹的。”",
+                    bio: "用第一性原理拆解代码、网络与人工智能的底层秩序。在此封存造物、记录编年史，并完成 180 天技术跃迁。",
+                    avatarDefault: "e786ac5c6bf6c45e1448aa9bb8ddb8d9.png",
+                    avatarDataUrl: null,
+                    avatarCustomKey: null,
+                    bgDefault: "953bec79b59f47ce169685cccdd1a65a.png",
+                    bgCustomKey: null
+                },
+                // 总览页可自定义排序与显隐的模块
+                overviewModules: [
+                    { id: "mod_works", title: "近期造物与代码档案", visible: true },
+                    { id: "mod_diary", title: "最新暗影编年日记", visible: true },
+                    { id: "mod_lab", title: "180天 IT & AI 实战进度追踪", visible: true }
+                ],
+                worksFilter: 'all',
+                works: [
+                    {
+                        id: "work-init-1",
+                        type: "code",
+                        title: "第一性原理网络连通性与延迟探测脚本",
+                        desc: "基于 Python 标准库 socket 实现的底层 TCP 端口握手探测工具，绕过高级框架直接测量物理链路响应延迟。",
+                        language: "Python",
+                        code: "import socket\nimport time\n\ndef tcp_ping(host: str, port: int = 443, timeout: float = 2.0):\n    start = time.perf_counter()\n    try:\n        with socket.create_connection((host, port), timeout=timeout) as sock:\n            rtt_ms = (time.perf_counter() - start) * 1000\n            print(f'[+] {host}:{port} 握手成功 | 往返延迟: {rtt_ms:.2f} ms')\n    except Exception as err:\n        print(f'[-] {host}:{port} 连接受阻: {err}')\n\nif __name__ == '__main__':\n    tcp_ping('www.baidu.com', 443)",
+                        createdAt: todayStr
+                    },
+                    {
+                        id: "work-init-2",
+                        type: "program",
+                        title: "Val Violet · 180天第一性原理实战系统",
+                        desc: "集成 180 天热力图矩阵、双模式专注计时器、终端日志库与 Markdown 自动报告生成器的本地零依赖学习引擎。",
+                        programLink: "#lab",
+                        tags: ["HTML5", "TailwindCSS", "IndexedDB", "First Principles"],
+                        createdAt: todayStr
+                    }
+                ],
+                selectedDiaryDate: todayStr,
+                calendarYear: new Date().getFullYear(),
+                calendarMonth: new Date().getMonth(), // 0-11
+                diaries: {
+                    [todayStr]: {
+                        date: todayStr,
+                        title: "圣殿落成：从底层物理规律出发的 180 天征程",
+                        mood: "🥀 沉思与笃定",
+                        content: "今天建立起属于 Val Violet 的个人数字圣殿。剥开所有商业包装，计算机与互联网的本质不过是硅晶圆上的电子开关、布尔代数与分层通信协议。\n\n接下来的 180 天，每天攻克一个底层节点，把作品、代码与思考全部沉淀在这里。"
+                    }
+                },
+                lab: {
+                    selectedDay: 2,
+                    monthFilter: 0,
+                    days: days
+                }
+            };
+        }
+
+        let state = initializeAppState();
+
+        function initializeAppState() {
+            // 1. 优先读取导出的独立 HTML 快照数据（公网访客默认只读模式）
+            if (window.__EMBEDDED_SNAPSHOT__ && window.__EMBEDDED_SNAPSHOT__.profile) {
+                const snap = window.__EMBEDDED_SNAPSHOT__;
+                snap.isDeveloper = false;
+                snap.editDrawerOpen = false;
+                return snap;
+            }
+            // 2. 其次读取本地 localStorage 存档（默认同样锁定为访客只读模式，防止误触）
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.profile && parsed.lab) {
+                        if (!parsed.auth) {
+                            parsed.auth = { passcodeHash: "", isCustomPasscode: false };
+                        }
+                        parsed.isDeveloper = false;
+                        parsed.editDrawerOpen = false;
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn("读取本地状态异常，重置为默认圣殿状态:", e);
+            }
+            const fresh = createDefaultState();
+            persistState(fresh);
+            return fresh;
+        }
+
+        function persistState(targetState = state) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(targetState));
+            } catch (e) {
+                showToast("本地存储空间接近上限，建议导出 JSON 备份", "error");
+            }
+        }
+
+        // ==========================================
+        // 3. SHA-256 开发者鉴权与公网纯预览模式控制
+        // ==========================================
+        const DEFAULT_DEV_PASSCODE = "V2026";
+
+        async function computeSha256Hex(text) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        async function ensureDefaultPasscodeHash() {
+            if (!state.auth) {
+                state.auth = { passcodeHash: "", isCustomPasscode: false };
+            }
+            if (!state.auth.isCustomPasscode) {
+                state.auth.passcodeHash = await computeSha256Hex(DEFAULT_DEV_PASSCODE);
+                persistState();
+            }
+        }
+
+        function openAuthModal() {
+            if (state.isDeveloper) {
+                toggleEditDrawer();
+                return;
+            }
+            const modal = document.getElementById("auth-modal");
+            const input = document.getElementById("auth-passcode-input");
+            const hint = document.getElementById("auth-default-hint");
+            if (hint) {
+                hint.classList.toggle("hidden", Boolean(state.auth && state.auth.isCustomPasscode));
+            }
+            input.value = "";
+            modal.classList.remove("hidden");
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeAuthModal() {
+            document.getElementById("auth-modal").classList.add("hidden");
+        }
+
+        async function verifyDeveloperAuth() {
+            await ensureDefaultPasscodeHash();
+            const inputVal = document.getElementById("auth-passcode-input").value;
+            if (!inputVal) {
+                showToast("请输入开发者密钥", "error");
+                return;
+            }
+            const candidateHash = await computeSha256Hex(inputVal);
+            if (candidateHash === state.auth.passcodeHash) {
+                state.isDeveloper = true;
+                state.editDrawerOpen = true;
+                closeAuthModal();
+                renderAll();
+                showToast("身份验证通过，欢迎回来，Val Violet。");
+            } else {
+                showToast("密钥校验失败，无权开启开发者模式。", "error");
+            }
+        }
+
+        async function updateDeveloperPasscode() {
+            if (!state.isDeveloper) return;
+            const newPass = document.getElementById("new-passcode-input").value.trim();
+            if (newPass.length < 4) {
+                showToast("新口令长度至少需要 4 个字符", "error");
+                return;
+            }
+            state.auth.passcodeHash = await computeSha256Hex(newPass);
+            state.auth.isCustomPasscode = true;
+            document.getElementById("new-passcode-input").value = "";
+            persistState();
+            showToast("开发者口令已更新为新的 SHA-256 哈希，导出快照时将自动生效！");
+        }
+
+        function lockDeveloperMode() {
+            state.isDeveloper = false;
+            state.editDrawerOpen = false;
+            renderAll();
+            showToast("已锁定并切回公网访客只读预览模式");
+        }
+
+        function toggleEditDrawer() {
+            if (!state.isDeveloper) {
+                openAuthModal();
+                return;
+            }
+            state.editDrawerOpen = !state.editDrawerOpen;
+            renderEditModeState();
+        }
+
+        function showToast(msg, type = "success") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const style = type === "error"
+                ? "bg-rose-950/95 border-rose-500/60 text-rose-200"
+                : "bg-zinc-950/95 border-crimson-500/60 text-zinc-100";
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border ${style} shadow-2xl backdrop-blur text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-500' : 'bg-crimson-500'}"></span><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                el.style.transform = "translateY(-8px)";
+                setTimeout(() => el.remove(), 280);
+            }, 3000);
+        }
+
+        function handleAvatarFallback(imgEl) {
+            imgEl.onerror = null;
+            imgEl.src = "data:image/svg+xml;utf8," + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+                    <rect width="120" height="120" fill="#09090b"/>
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="#dc2626" stroke-width="3"/>
+                    <path d="M32 34 L60 92 L88 34 L75 34 L60 66 L45 34 Z" fill="#dc2626"/>
+                </svg>
+            `);
+        }
+
+        // ==========================================
+        // 4. 视觉资产加载、头像裁剪工作室与开发者 UI 状态
+        // ==========================================
+        async function applyVisualAssets() {
+            const avatarImg = document.getElementById("profile-avatar-img");
+            const bgLayer = document.getElementById("bg-fixed-layer");
+
+            if (state.profile.avatarDataUrl) {
+                avatarImg.src = state.profile.avatarDataUrl;
+            } else if (state.profile.avatarCustomKey) {
+                const customAvatar = await getMediaUrlFromIDB(state.profile.avatarCustomKey);
+                avatarImg.src = customAvatar || state.profile.avatarDefault;
+            } else {
+                avatarImg.src = state.profile.avatarDefault;
+            }
+
+            if (state.profile.bgCustomKey) {
+                const customBg = await getMediaUrlFromIDB(state.profile.bgCustomKey);
+                bgLayer.style.backgroundImage = `url('${customBg || state.profile.bgDefault}')`;
+            } else {
+                bgLayer.style.backgroundImage = `url('${state.profile.bgDefault}')`;
+            }
+        }
+
+        // --- 头像交互式缩放与拖拽裁剪逻辑 ---
+        let cropState = {
+            scale: 1,
+            offsetX: 0,
+            offsetY: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0
+        };
+
+        async function openAvatarCropModal() {
+            if (!state.isDeveloper) return;
+            const modal = document.getElementById("avatar-crop-modal");
+            const previewImg = document.getElementById("avatar-crop-preview-img");
+            const currentAvatarSrc = document.getElementById("profile-avatar-img").src;
+
+            cropState = { scale: 1, offsetX: 0, offsetY: 0, dragging: false, startX: 0, startY: 0 };
+            document.getElementById("crop-scale-slider").value = 100;
+            document.getElementById("crop-x-slider").value = 0;
+            document.getElementById("crop-y-slider").value = 0;
+
+            previewImg.onload = () => {
+                fitPreviewImageToStage(previewImg);
+                applyCropPreviewTransform();
+            };
+            previewImg.src = currentAvatarSrc;
+            modal.classList.remove("hidden");
+        }
+
+        function closeAvatarCropModal() {
+            document.getElementById("avatar-crop-modal").classList.add("hidden");
+        }
+
+        function fitPreviewImageToStage(imgEl) {
+            const stageSize = 224; // w-56 h-56 = 224px
+            const nw = imgEl.naturalWidth || 400;
+            const nh = imgEl.naturalHeight || 400;
+            const baseRatio = Math.max(stageSize / nw, stageSize / nh);
+            imgEl.style.width = `${nw * baseRatio}px`;
+            imgEl.style.height = `${nh * baseRatio}px`;
+        }
+
+        function loadNewImageIntoCropper(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const previewImg = document.getElementById("avatar-crop-preview-img");
+                resetCropTransform();
+                previewImg.onload = () => {
+                    fitPreviewImageToStage(previewImg);
+                    applyCropPreviewTransform();
+                };
+                previewImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = "";
+        }
+
+        function updateCropFromSliders() {
+            cropState.scale = (parseInt(document.getElementById("crop-scale-slider").value, 10) || 100) / 100;
+            cropState.offsetX = parseInt(document.getElementById("crop-x-slider").value, 10) || 0;
+            cropState.offsetY = parseInt(document.getElementById("crop-y-slider").value, 10) || 0;
+            applyCropPreviewTransform();
+        }
+
+        function resetCropTransform() {
+            cropState.scale = 1;
+            cropState.offsetX = 0;
+            cropState.offsetY = 0;
+            document.getElementById("crop-scale-slider").value = 100;
+            document.getElementById("crop-x-slider").value = 0;
+            document.getElementById("crop-y-slider").value = 0;
+            applyCropPreviewTransform();
+        }
+
+        function applyCropPreviewTransform() {
+            const previewImg = document.getElementById("avatar-crop-preview-img");
+            previewImg.style.transform = `translate(${cropState.offsetX}px, ${cropState.offsetY}px) scale(${cropState.scale})`;
+            document.getElementById("crop-scale-val").textContent = `${Math.round(cropState.scale * 100)}%`;
+            document.getElementById("crop-x-val").textContent = `${Math.round(cropState.offsetX)}px`;
+            document.getElementById("crop-y-val").textContent = `${Math.round(cropState.offsetY)}px`;
+        }
+
+        function bindAvatarStageDragEvents() {
+            const stage = document.getElementById("avatar-crop-stage");
+            if (!stage) return;
+
+            const onPointerDown = (clientX, clientY) => {
+                cropState.dragging = true;
+                cropState.startX = clientX - cropState.offsetX;
+                cropState.startY = clientY - cropState.offsetY;
+            };
+
+            const onPointerMove = (clientX, clientY) => {
+                if (!cropState.dragging) return;
+                cropState.offsetX = Math.max(-180, Math.min(180, clientX - cropState.startX));
+                cropState.offsetY = Math.max(-180, Math.min(180, clientY - cropState.startY));
+                document.getElementById("crop-x-slider").value = Math.round(cropState.offsetX);
+                document.getElementById("crop-y-slider").value = Math.round(cropState.offsetY);
+                applyCropPreviewTransform();
+            };
+
+            const onPointerUp = () => {
+                cropState.dragging = false;
+            };
+
+            stage.addEventListener("mousedown", (e) => onPointerDown(e.clientX, e.clientY));
+            window.addEventListener("mousemove", (e) => onPointerMove(e.clientX, e.clientY));
+            window.addEventListener("mouseup", onPointerUp);
+
+            stage.addEventListener("touchstart", (e) => {
+                if (e.touches[0]) onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener("touchmove", (e) => {
+                if (cropState.dragging && e.touches[0]) {
+                    onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            window.addEventListener("touchend", onPointerUp);
+        }
+
+        async function confirmAvatarCrop() {
+            const previewImg = document.getElementById("avatar-crop-preview-img");
+            const stageSize = 224;
+            const outSize = 400; // 输出 400x400 高清正方形 PNG
+            const ratio = outSize / stageSize;
+
+            try {
+                const canvas = document.createElement("canvas");
+                canvas.width = outSize;
+                canvas.height = outSize;
+                const ctx = canvas.getContext("2d");
+
+                // 填充暗黑底色防止透明区域白边
+                ctx.fillStyle = "#08080a";
+                ctx.fillRect(0, 0, outSize, outSize);
+
+                const dispW = parseFloat(previewImg.style.width) || stageSize;
+                const dispH = parseFloat(previewImg.style.height) || stageSize;
+
+                ctx.save();
+                ctx.translate(outSize / 2 + cropState.offsetX * ratio, outSize / 2 + cropState.offsetY * ratio);
+                ctx.scale(cropState.scale, cropState.scale);
+                ctx.drawImage(
+                    previewImg,
+                    (-dispW * ratio) / 2,
+                    (-dispH * ratio) / 2,
+                    dispW * ratio,
+                    dispH * ratio
+                );
+                ctx.restore();
+
+                const croppedDataUrl = canvas.toDataURL("image/png", 0.92);
+                const idbKey = `avatar_cropped_${Date.now()}`;
+                await saveMediaToIDB(idbKey, croppedDataUrl);
+
+                state.profile.avatarDataUrl = croppedDataUrl;
+                state.profile.avatarCustomKey = idbKey;
+                persistState();
+
+                await applyVisualAssets();
+                closeAvatarCropModal();
+                showToast("头像裁剪已应用，并将在导出 GitHub 快照时永久保留！");
+            } catch (err) {
+                showToast("本地文件跨域限制导致画布无法导出，请通过「选择本地新图片」上传后裁剪。", "error");
+            }
+        }
+
+        async function handleAssetUpload(kind, event) {
+            if (!state.isDeveloper) return;
+            const file = event.target.files[0];
+            if (!file) return;
+            const key = `asset_${kind}_${Date.now()}`;
+            await saveMediaToIDB(key, file);
+            if (kind === "avatar") {
+                state.profile.avatarCustomKey = key;
+            } else {
+                state.profile.bgCustomKey = key;
+            }
+            persistState();
+            await applyVisualAssets();
+            showToast(kind === "avatar" ? "已更新 Val Violet 个人头像！" : "已更新全屏暗黑背景图！");
+            event.target.value = "";
+        }
+
+        async function resetVisualAssets() {
+            if (!state.isDeveloper) return;
+            state.profile.avatarDataUrl = null;
+            state.profile.avatarCustomKey = null;
+            state.profile.bgCustomKey = null;
+            persistState();
+            await applyVisualAssets();
+            showToast("已恢复默认《V字仇杀队》视觉图！");
+        }
+
+        function renderEditModeState() {
+            const isDev = Boolean(state.isDeveloper);
+            const drawerOpen = isDev && Boolean(state.editDrawerOpen);
+
+            document.body.classList.toggle("edit-mode-active", drawerOpen);
+            document.getElementById("edit-control-drawer").classList.toggle("hidden", !drawerOpen);
+            document.getElementById("avatar-edit-trigger").classList.toggle("hidden", !isDev);
+
+            // 顶部鉴权状态按钮显隐切换
+            document.getElementById("visitor-lock-badge").classList.toggle("hidden", isDev);
+
+            const consoleBtn = document.getElementById("dev-console-toggle-btn");
+            const lockBtn = document.getElementById("dev-lock-btn");
+            const exportBtn = document.getElementById("export-snapshot-btn");
+            const worksUploadBtn = document.getElementById("works-upload-btn");
+
+            consoleBtn.classList.toggle("hidden", !isDev);
+            consoleBtn.classList.toggle("flex", isDev);
+            lockBtn.classList.toggle("hidden", !isDev);
+            lockBtn.classList.toggle("flex", isDev);
+            exportBtn.classList.toggle("hidden", !isDev);
+            exportBtn.classList.toggle("flex", isDev);
+
+            if (worksUploadBtn) {
+                worksUploadBtn.classList.toggle("hidden", !isDev);
+                worksUploadBtn.classList.toggle("flex", isDev);
+            }
+
+            if (isDev) {
+                document.getElementById("dev-console-btn-label").textContent = drawerOpen ? "收起控制台" : "开发者控制台";
+                document.getElementById("edit-profile-name").value = state.profile.name;
+                document.getElementById("edit-profile-tagline").value = state.profile.tagline;
+                document.getElementById("edit-profile-bio").value = state.profile.bio;
+                renderModuleManagerList();
+            }
+
+            renderOverviewView();
+            renderWorksGrid();
+            renderDiaryModule();
+            renderLabModule();
+        }
+
+        function updateProfileField(field, value) {
+            state.profile[field] = value;
+            persistState();
+            renderProfileHeader();
+        }
+
+        function renderProfileHeader() {
+            document.getElementById("display-profile-name").textContent = state.profile.name || "Val Violet";
+            document.getElementById("display-profile-tagline").textContent = state.profile.tagline || "";
+            document.getElementById("display-profile-bio").textContent = state.profile.bio || "";
+
+            document.getElementById("hero-stat-works").textContent = state.works.length;
+            const diaryCount = Object.keys(state.diaries).filter(k => state.diaries[k] && (state.diaries[k].content || state.diaries[k].title)).length;
+            document.getElementById("hero-stat-diaries").textContent = diaryCount;
+
+            let labDone = 0;
+            for (let i = 1; i <= 180; i++) {
+                if (state.lab.days[i].status === "completed") labDone++;
+            }
+            document.getElementById("hero-stat-lab").textContent = `${labDone}/180`;
+        }
+
+        // ==========================================
+        // 5. 模块排序、重命名与导航标签切换
+        // ==========================================
+        function renderModuleManagerList() {
+            const list = document.getElementById("module-manager-list");
+            list.innerHTML = state.overviewModules.map((mod, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2">
+                    <div class="flex items-center gap-2 flex-1">
+                        <input type="checkbox" ${mod.visible ? "checked" : ""} onchange="toggleModuleVisibility(${idx})"
+                               class="w-4 h-4 rounded border-zinc-600 bg-zinc-900 text-crimson-600 focus:ring-0 cursor-pointer">
+                        <input type="text" value="${escapeHtml(mod.title)}" oninput="renameOverviewModule(${idx}, this.value)"
+                               class="flex-1 bg-transparent border-b border-transparent focus:border-crimson-500 text-xs sm:text-sm text-zinc-200 focus:outline-none px-1">
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="moveOverviewModule(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="p-1 rounded bg-zinc-900 hover:bg-zinc-800 disabled:opacity-30 text-zinc-300 text-xs" title="上移">↑</button>
+                        <button onclick="moveOverviewModule(${idx}, 1)" ${idx === state.overviewModules.length - 1 ? "disabled" : ""} class="p-1 rounded bg-zinc-900 hover:bg-zinc-800 disabled:opacity-30 text-zinc-300 text-xs" title="下移">↓</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function toggleModuleVisibility(idx) {
+            state.overviewModules[idx].visible = !state.overviewModules[idx].visible;
+            persistState();
+            renderOverviewView();
+        }
+
+        function renameOverviewModule(idx, newTitle) {
+            state.overviewModules[idx].title = newTitle;
+            persistState();
+            renderOverviewView();
+        }
+
+        function moveOverviewModule(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= state.overviewModules.length) return;
+            const temp = state.overviewModules[idx];
+            state.overviewModules[idx] = state.overviewModules[target];
+            state.overviewModules[target] = temp;
+            persistState();
+            renderModuleManagerList();
+            renderOverviewView();
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            persistState();
+
+            const tabs = ['overview', 'works', 'diary', 'lab'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+                const btn = document.getElementById(`nav-tab-${t}`);
+                if (t === tabName) {
+                    btn.className = "nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-crimson-600 to-violetnoir-700 text-white shadow-lg crimson-glow transition flex items-center gap-2";
+                } else {
+                    btn.className = "nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-black/40 hover:bg-zinc-900 text-zinc-300 border border-zinc-800/80 transition flex items-center gap-2";
+                }
+            });
+
+            if (tabName === 'overview') renderOverviewView();
+            if (tabName === 'works') renderWorksGrid();
+            if (tabName === 'diary') renderDiaryModule();
+            if (tabName === 'lab') renderLabModule();
+        }
+
+        // ==========================================
+        // 6. 总览圣殿渲染 (Overview Sanctuary)
+        // ==========================================
+        function renderOverviewView() {
+            const container = document.getElementById("overview-modules-container");
+            const visibleModules = state.overviewModules.filter(m => m.visible);
+            const isDev = Boolean(state.isDeveloper);
+
+            if (visibleModules.length === 0) {
+                container.innerHTML = `<div class="smoked-glass rounded-2xl p-8 text-center text-sm text-zinc-400">所有总览板块已隐藏${isDev ? '，可在开发者控制台中重新勾选显示' : ''}。</div>`;
+                return;
+            }
+
+            container.innerHTML = visibleModules.map(mod => {
+                if (mod.id === "mod_works") {
+                    const latestWorks = state.works.slice(0, 3);
+                    const uploadBtnHtml = isDev
+                        ? `<button onclick="openWorkModal()" class="px-3 py-1.5 rounded-lg bg-crimson-600/20 hover:bg-crimson-600/35 text-crimson-300 border border-crimson-500/40 text-xs font-mono transition">+ 上传作品</button>`
+                        : "";
+                    return `
+                        <div class="smoked-glass rounded-2xl p-5 sm:p-6 space-y-4 editable-zone">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-display font-bold text-white flex items-center gap-2">
+                                    <span class="text-crimson-500">🗡️</span>
+                                    <span>${escapeHtml(mod.title)}</span>
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    ${uploadBtnHtml}
+                                    <button onclick="switchTab('works')" class="text-xs font-mono text-zinc-400 hover:text-white">进入档案馆 →</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                ${latestWorks.map(w => `
+                                    <div onclick="openWorkLightbox('${w.id}')" class="cursor-pointer bg-black/55 hover:bg-black/75 border border-zinc-800 hover:border-crimson-500/60 rounded-xl p-4 space-y-2 transition group">
+                                        <div class="flex items-center justify-between text-xs font-mono">
+                                            <span class="px-2 py-0.5 rounded bg-crimson-950/80 text-crimson-300 border border-crimson-700/40">${w.type.toUpperCase()}</span>
+                                            <span class="text-zinc-500 group-hover:text-crimson-400 transition">点击详览 ↗</span>
+                                        </div>
+                                        <h4 class="font-semibold text-white text-sm line-clamp-1">${escapeHtml(w.title)}</h4>
+                                        <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">${escapeHtml(w.desc || '')}</p>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (mod.id === "mod_diary") {
+                    const sortedDates = Object.keys(state.diaries).sort().reverse();
+                    const latestKey = sortedDates[0];
+                    const latestDiary = latestKey ? state.diaries[latestKey] : null;
+                    return `
+                        <div class="smoked-glass-violet rounded-2xl p-5 sm:p-6 space-y-4 editable-zone">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-display font-bold text-white flex items-center gap-2">
+                                    <span class="text-violetnoir-400">🕯️</span>
+                                    <span>${escapeHtml(mod.title)}</span>
+                                </h3>
+                                <button onclick="switchTab('diary')" class="text-xs font-mono text-violetnoir-300 hover:text-white">打开编年日历 →</button>
+                            </div>
+                            ${latestDiary ? `
+                                <div class="bg-black/50 border border-zinc-800/90 rounded-xl p-4 sm:p-5 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                                        <span class="text-crimson-400 font-bold">${latestDiary.date}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-violetnoir-950 text-violetnoir-300 border border-violetnoir-700/40">${escapeHtml(latestDiary.mood || '')}</span>
+                                    </div>
+                                    <h4 class="text-base font-serif font-bold text-white">${escapeHtml(latestDiary.title || '无题日记')}</h4>
+                                    <p class="text-xs sm:text-sm text-zinc-300 whitespace-pre-line line-clamp-3 leading-relaxed">${escapeHtml(latestDiary.content || '')}</p>
+                                </div>
+                            ` : `<p class="text-xs text-zinc-400">暂无日记记录，点击进入编年日历写下第一篇。</p>`}
+                        </div>
+                    `;
+                }
+
+                if (mod.id === "mod_lab") {
+                    const curDay = state.lab.days[state.lab.selectedDay];
+                    let doneCount = 0;
+                    for (let i = 1; i <= 180; i++) if (state.lab.days[i].status === "completed") doneCount++;
+                    return `
+                        <div class="smoked-glass rounded-2xl p-5 sm:p-6 space-y-4 editable-zone">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h3 class="text-lg font-display font-bold text-white flex items-center gap-2">
+                                    <span class="text-crimson-500">⚡</span>
+                                    <span>${escapeHtml(mod.title)}</span>
+                                </h3>
+                                <button onclick="switchTab('lab')" class="px-3.5 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-semibold transition self-start sm:self-auto">
+                                    进入今日打卡工作台 (Day ${curDay.day}) →
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-black/50 border border-zinc-800 rounded-xl p-4">
+                                <div class="md:col-span-4 space-y-1.5">
+                                    <div class="text-xs font-mono text-zinc-400">180天征程总进度</div>
+                                    <div class="text-2xl font-mono font-bold text-white">${doneCount} <span class="text-sm text-zinc-500">/ 180 天已通关</span></div>
+                                    <div class="w-full bg-zinc-900 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-gradient-to-r from-crimson-600 to-violetnoir-500 h-2 rounded-full" style="width: ${Math.max(2, (doneCount/180)*100)}%"></div>
+                                    </div>
+                                </div>
+                                <div class="md:col-span-8 md:border-l md:border-zinc-800 md:pl-5 space-y-1">
+                                    <div class="text-xs font-mono text-crimson-400">当前锁定任务 · DAY ${curDay.day}</div>
+                                    <div class="text-sm sm:text-base font-semibold text-white">${escapeHtml(curDay.title || '待设定今日作战主题')}</div>
+                                    <p class="text-xs text-zinc-400">子任务进度：${curDay.tasks.filter(t=>t.done).length} / ${curDay.tasks.length} 项完成</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                return "";
+            }).join("");
+        }
+
+        // ==========================================
+        // 7. 作品档案馆 (Works: 图片/视频/代码/程序) & 全屏灯箱
+        // ==========================================
+        let currentLightboxWorkId = null;
+        let lightboxImageZoomed = false;
+
+        function filterWorks(type) {
+            state.worksFilter = type;
+            persistState();
+            renderWorksGrid();
+        }
+
+        async function renderWorksGrid() {
+            const isDev = Boolean(state.isDeveloper);
+            const types = ['all', 'image', 'video', 'code', 'program'];
+            types.forEach(t => {
+                const btn = document.getElementById(`work-filter-${t}`);
+                if (!btn) return;
+                if (state.worksFilter === t) {
+                    btn.className = "work-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crimson-600 text-white shadow-lg crimson-glow transition";
+                } else {
+                    btn.className = "work-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-black/50 hover:bg-zinc-900 text-zinc-300 border border-zinc-800 transition";
+                }
+            });
+
+            const grid = document.getElementById("works-grid");
+            const filtered = state.worksFilter === 'all'
+                ? state.works
+                : state.works.filter(w => w.type === state.worksFilter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full smoked-glass rounded-2xl p-10 text-center text-sm text-zinc-400">当前分类下暂无档案${isDev ? '，点击右上角「上传新作品」添加你的第一件造物' : ''}。</div>`;
+                return;
+            }
+
+            // 预解析 IndexedDB 中的图片/视频 URL
+            const resolvedUrls = {};
+            for (const w of filtered) {
+                if (w.mediaKey) {
+                    resolvedUrls[w.id] = await getMediaUrlFromIDB(w.mediaKey);
+                } else if (w.mediaUrl) {
+                    resolvedUrls[w.id] = w.mediaUrl;
+                }
+            }
+
+            grid.innerHTML = filtered.map(w => {
+                let mediaBlock = "";
+                const src = resolvedUrls[w.id] || "";
+
+                if (w.type === "image") {
+                    mediaBlock = `
+                        <div class="aspect-video w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 relative group/img">
+                            <img src="${src || 'https://placehold.co/640x360/121216/dc2626?text=Val+Violet+Image'}"
+                                 alt="${escapeHtml(w.title)}"
+                                 onerror="this.src='https://placehold.co/640x360/121216/dc2626?text=Image+Archive'"
+                                 class="w-full h-full object-cover group-hover/img:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-black/0 group-hover/img:bg-black/35 transition flex items-center justify-center">
+                                <span class="opacity-0 group-hover/img:opacity-100 px-3 py-1 rounded-full bg-black/80 border border-crimson-500/60 text-xs font-mono text-white transition">点击查看大图</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (w.type === "video") {
+                    mediaBlock = src ? `
+                        <div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-zinc-800 relative">
+                            <video src="${src}" preload="metadata" class="w-full h-full object-cover pointer-events-none"></video>
+                            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+                                <span class="w-11 h-11 rounded-full bg-crimson-600/90 text-white flex items-center justify-center shadow-lg">▶</span>
+                            </div>
+                        </div>
+                    ` : `<div class="aspect-video w-full rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-xs text-zinc-500 font-mono">视频文件仅保存在上传设备本地库中</div>`;
+                } else if (w.type === "code") {
+                    mediaBlock = `
+                        <div class="rounded-xl bg-[#050507] border border-zinc-800 p-3 space-y-2">
+                            <div class="flex items-center justify-between text-[11px] font-mono">
+                                <span class="text-violetnoir-400">${escapeHtml(w.language || 'CODE')}</span>
+                                <button onclick="event.stopPropagation(); copyWorkCode('${w.id}')" class="px-2 py-0.5 rounded bg-zinc-900 hover:bg-crimson-950 text-zinc-300 hover:text-crimson-300 border border-zinc-700 transition">
+                                    复制代码
+                                </button>
+                            </div>
+                            <pre class="text-xs font-mono text-emerald-300 overflow-x-auto max-h-36 leading-relaxed"><code>${escapeHtml(w.code || '')}</code></pre>
+                        </div>
+                    `;
+                } else if (w.type === "program") {
+                    const tagsHtml = (w.tags || []).map(tag => `<span class="px-2 py-0.5 rounded bg-violetnoir-950/80 text-violetnoir-300 border border-violetnoir-700/40 text-[11px] font-mono">${escapeHtml(tag)}</span>`).join("");
+                    const linkAction = w.programLink === "#lab"
+                        ? `<button onclick="event.stopPropagation(); switchTab('lab')" class="inline-flex items-center gap-1.5 text-xs font-mono text-crimson-400 hover:text-crimson-300 underline">立即启动内部模块 →</button>`
+                        : (w.programLink ? `<a href="${escapeHtml(w.programLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 text-xs font-mono text-crimson-400 hover:text-crimson-300 underline">打开程序 / 仓库链接 ↗</a>` : "");
+                    mediaBlock = `
+                        <div class="rounded-xl bg-black/60 border border-zinc-800 p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+                            ${linkAction}
+                        </div>
+                    `;
+                }
+
+                const editControls = isDev ? `
+                    <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                        <button onclick="openWorkModal('${w.id}')" class="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-xs text-cyan-300 border border-zinc-700">编辑</button>
+                        <button onclick="deleteWorkItem('${w.id}')" class="px-2 py-1 rounded bg-zinc-900 hover:bg-rose-950 text-xs text-rose-400 border border-zinc-700">删除</button>
+                    </div>
+                ` : `<span class="text-[11px] font-mono text-zinc-500">${w.createdAt || ''}</span>`;
+
+                return `
+                    <article onclick="openWorkLightbox('${w.id}')"
+                             class="cursor-pointer smoked-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 hover:border-crimson-500/60 hover:-translate-y-0.5 transition duration-200">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-crimson-950/80 border border-crimson-600/40 text-crimson-300 text-[11px] font-mono uppercase">
+                                    ${w.type}
+                                </span>
+                                ${editControls}
+                            </div>
+                            <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(w.title)}</h3>
+                            <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">${escapeHtml(w.desc || '')}</p>
+                            ${mediaBlock}
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // --- 全屏作品灯箱逻辑 ---
+        async function openWorkLightbox(workId) {
+            const idx = state.works.findIndex(w => w.id === workId);
+            if (idx === -1) return;
+
+            currentLightboxWorkId = workId;
+            lightboxImageZoomed = false;
+            const w = state.works[idx];
+
+            document.getElementById("lightbox-type-badge").textContent = w.type.toUpperCase();
+            document.getElementById("lightbox-title").textContent = w.title;
+            document.getElementById("lightbox-desc").textContent = w.desc || "暂无详细描述";
+            document.getElementById("lightbox-date").textContent = w.createdAt ? `封存日期：${w.createdAt}` : "";
+            document.getElementById("lightbox-counter").textContent = `${idx + 1} / ${state.works.length}`;
+
+            const zoomBtn = document.getElementById("lightbox-zoom-btn");
+            zoomBtn.classList.toggle("hidden", w.type !== "image");
+            zoomBtn.textContent = "🔍 1x / 1.5x 缩放";
+
+            const stage = document.getElementById("lightbox-stage");
+            let mediaSrc = "";
+            if (w.mediaKey) {
+                mediaSrc = await getMediaUrlFromIDB(w.mediaKey);
+            } else if (w.mediaUrl) {
+                mediaSrc = w.mediaUrl;
+            }
+
+            if (w.type === "image") {
+                const imgUrl = mediaSrc || "https://placehold.co/960x540/121216/dc2626?text=Val+Violet+Archive";
+                stage.innerHTML = `
+                    <img id="lightbox-full-img" src="${imgUrl}" alt="${escapeHtml(w.title)}"
+                         onclick="toggleLightboxImageZoom()"
+                         class="max-h-[65vh] max-w-full rounded-xl object-contain shadow-2xl cursor-zoom-in transition-transform duration-300">
+                `;
+            } else if (w.type === "video") {
+                stage.innerHTML = mediaSrc ? `
+                    <video src="${mediaSrc}" controls autoplay class="max-h-[65vh] w-full rounded-xl bg-black shadow-2xl"></video>
+                ` : `<div class="text-sm font-mono text-zinc-400">该视频文件存储在本地 IndexedDB 中，当前浏览器未找到媒体缓存。</div>`;
+            } else if (w.type === "code") {
+                const lines = (w.code || "").split("\n");
+                const numberedLinesHtml = lines.map((line, i) => `
+                    <div class="table-row hover:bg-white/[0.03]">
+                        <span class="table-cell select-none pr-4 text-right text-zinc-600 font-mono text-xs">${i + 1}</span>
+                        <span class="table-cell font-mono text-xs sm:text-sm text-emerald-300 whitespace-pre">${escapeHtml(line)}</span>
+                    </div>
+                `).join("");
+                stage.innerHTML = `
+                    <div class="w-full max-h-[62vh] flex flex-col rounded-xl bg-[#040406] border border-zinc-800 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-zinc-950 border-b border-zinc-800 flex items-center justify-between">
+                            <span class="text-xs font-mono text-violetnoir-400">${escapeHtml(w.language || 'SOURCE CODE')} · 共 ${lines.length} 行</span>
+                            <button onclick="copyWorkCode('${w.id}')" class="px-3 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-semibold transition">
+                                复制完整代码
+                            </button>
+                        </div>
+                        <div class="p-4 overflow-auto table w-full">
+                            ${numberedLinesHtml}
+                        </div>
+                    </div>
+                `;
+            } else if (w.type === "program") {
+                const tagsHtml = (w.tags || []).map(tag => `
+                    <span class="px-3 py-1 rounded-lg bg-violetnoir-950 text-violetnoir-300 border border-violetnoir-600/40 text-xs font-mono">${escapeHtml(tag)}</span>
+                `).join("");
+                const actionBtn = w.programLink === "#lab"
+                    ? `<button onclick="closeWorkLightbox(); switchTab('lab')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-crimson-600 to-violetnoir-600 hover:from-crimson-500 hover:to-violetnoir-500 text-white text-sm font-semibold shadow-lg transition">立即启动内部 180天实战系统 →</button>`
+                    : (w.programLink ? `<a href="${escapeHtml(w.programLink)}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-crimson-600 to-violetnoir-600 hover:from-crimson-500 hover:to-violetnoir-500 text-white text-sm font-semibold shadow-lg transition inline-flex items-center gap-2">访问项目仓库 / 演示地址 ↗</a>` : "");
+
+                stage.innerHTML = `
+                    <div class="w-full max-w-2xl bg-black/70 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 text-center">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-crimson-950/80 border border-crimson-500/50 flex items-center justify-center text-3xl">⚙️</div>
+                        <div class="space-y-2">
+                            <div class="text-xs font-mono text-crimson-400 tracking-widest">EXECUTABLE ARCHIVE // DOSSIER</div>
+                            <h4 class="text-2xl font-display font-bold text-white">${escapeHtml(w.title)}</h4>
+                            <p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(w.desc || '')}</p>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-2">${tagsHtml}</div>
+                        <div class="pt-2">${actionBtn}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById("work-lightbox-modal").classList.remove("hidden");
+        }
+
+        function closeWorkLightbox() {
+            currentLightboxWorkId = null;
+            document.getElementById("work-lightbox-modal").classList.add("hidden");
+        }
+
+        function toggleLightboxImageZoom() {
+            const img = document.getElementById("lightbox-full-img");
+            if (!img) return;
+            lightboxImageZoomed = !lightboxImageZoomed;
+            img.style.transform = lightboxImageZoomed ? "scale(1.5)" : "scale(1)";
+            img.classList.toggle("cursor-zoom-in", !lightboxImageZoomed);
+            img.classList.toggle("cursor-zoom-out", lightboxImageZoomed);
+            document.getElementById("lightbox-zoom-btn").textContent = lightboxImageZoomed ? "🔍 还原 1x" : "🔍 放大 1.5x";
+        }
+
+        function navigateLightbox(delta) {
+            if (!currentLightboxWorkId || state.works.length === 0) return;
+            const currentIdx = state.works.findIndex(w => w.id === currentLightboxWorkId);
+            if (currentIdx === -1) return;
+            const nextIdx = (currentIdx + delta + state.works.length) % state.works.length;
+            openWorkLightbox(state.works[nextIdx].id);
+        }
+
+        function openWorkModal(editId = null) {
+            if (!state.isDeveloper) return;
+            const modal = document.getElementById("work-modal");
+            modal.classList.remove("hidden");
+
+            if (editId) {
+                const item = state.works.find(w => w.id === editId);
+                if (!item) return;
+                document.getElementById("work-modal-title").textContent = "编辑档案作品";
+                document.getElementById("work-edit-id").value = item.id;
+                document.getElementById("work-type-select").value = item.type;
+                document.getElementById("work-title-input").value = item.title || "";
+                document.getElementById("work-desc-input").value = item.desc || "";
+                document.getElementById("work-url-input").value = item.mediaUrl || "";
+                document.getElementById("work-lang-input").value = item.language || "Python";
+                document.getElementById("work-code-input").value = item.code || "";
+                document.getElementById("work-prog-link-input").value = item.programLink || "";
+                document.getElementById("work-tags-input").value = (item.tags || []).join(", ");
+            } else {
+                document.getElementById("work-modal-title").textContent = "上传新作品至档案馆";
+                document.getElementById("work-edit-id").value = "";
+                document.getElementById("work-type-select").value = "image";
+                document.getElementById("work-title-input").value = "";
+                document.getElementById("work-desc-input").value = "";
+                document.getElementById("work-file-input").value = "";
+                document.getElementById("work-url-input").value = "";
+                document.getElementById("work-code-input").value = "";
+                document.getElementById("work-prog-link-input").value = "";
+                document.getElementById("work-tags-input").value = "";
+            }
+            toggleWorkModalFields();
+        }
+
+        function closeWorkModal() {
+            document.getElementById("work-modal").classList.add("hidden");
+        }
+
+        function toggleWorkModalFields() {
+            const type = document.getElementById("work-type-select").value;
+            document.getElementById("work-media-upload-box").classList.toggle("hidden", type !== "image" && type !== "video");
+            document.getElementById("work-code-box").classList.toggle("hidden", type !== "code");
+            document.getElementById("work-program-box").classList.toggle("hidden", type !== "program");
+        }
+
+        async function saveWorkItem() {
+            const editId = document.getElementById("work-edit-id").value;
+            const type = document.getElementById("work-type-select").value;
+            const title = document.getElementById("work-title-input").value.trim();
+            const desc = document.getElementById("work-desc-input").value.trim();
+
+            if (!title) {
+                showToast("请填写作品名称", "error");
+                return;
+            }
+
+            const existing = editId ? state.works.find(w => w.id === editId) : null;
+            const workObj = existing ? { ...existing } : {
+                id: `work-${Date.now()}`,
+                createdAt: getTodayDateString()
+            };
+
+            workObj.type = type;
+            workObj.title = title;
+            workObj.desc = desc;
+
+            if (type === "image" || type === "video") {
+                const fileInput = document.getElementById("work-file-input");
+                const urlInput = document.getElementById("work-url-input").value.trim();
+                if (fileInput.files && fileInput.files[0]) {
+                    const mediaKey = `work_media_${Date.now()}`;
+                    await saveMediaToIDB(mediaKey, fileInput.files[0]);
+                    workObj.mediaKey = mediaKey;
+                }
+                if (urlInput) {
+                    workObj.mediaUrl = urlInput;
+                }
+            } else if (type === "code") {
+                workObj.language = document.getElementById("work-lang-input").value.trim() || "Code";
+                workObj.code = document.getElementById("work-code-input").value;
+            } else if (type === "program") {
+                workObj.programLink = document.getElementById("work-prog-link-input").value.trim();
+                const tagsRaw = document.getElementById("work-tags-input").value;
+                workObj.tags = tagsRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+            }
+
+            if (existing) {
+                const idx = state.works.findIndex(w => w.id === editId);
+                state.works[idx] = workObj;
+            } else {
+                state.works.unshift(workObj);
+            }
+
+            persistState();
+            closeWorkModal();
+            renderProfileHeader();
+            renderWorksGrid();
+            renderOverviewView();
+            showToast(existing ? "作品档案已更新！" : "新作品已封存入档案馆！");
+        }
+
+        function deleteWorkItem(id) {
+            state.works = state.works.filter(w => w.id !== id);
+            persistState();
+            renderProfileHeader();
+            renderWorksGrid();
+            renderOverviewView();
+            showToast("已从档案馆移除该作品");
+        }
+
+        function copyWorkCode(id) {
+            const item = state.works.find(w => w.id === id);
+            if (!item || !item.code) return;
+            copyTextToClipboard(item.code, "代码片段已复制至剪贴板！");
+        }
+
+        // ==========================================
+        // 8. 编年日历与日记模块 (Chronicle Calendar & Diary)
+        // ==========================================
+        function renderDiaryModule() {
+            const isDev = Boolean(state.isDeveloper);
+            document.getElementById("diary-mode-tag").textContent = isDev ? "// CHRONICLE EDITOR (DEV)" : "// CHRONICLE READER (READ-ONLY)";
+            document.getElementById("diary-panel-heading").textContent = isDev ? "记载这一天发生的事与思考" : "暗影编年史阅读器";
+
+            const devActions = document.getElementById("diary-dev-actions");
+            devActions.classList.toggle("hidden", !isDev);
+            devActions.classList.toggle("flex", isDev);
+
+            document.getElementById("diary-readonly-view").classList.toggle("hidden", isDev);
+            document.getElementById("diary-editor-view").classList.toggle("hidden", !isDev);
+
+            renderCalendarGrid();
+            renderRecentDiariesList();
+            loadDiaryIntoEditor(state.selectedDiaryDate);
+        }
+
+        function changeCalendarMonth(delta) {
+            let m = state.calendarMonth + delta;
+            let y = state.calendarYear;
+            if (m < 0) { m = 11; y--; }
+            if (m > 11) { m = 0; y++; }
+            state.calendarMonth = m;
+            state.calendarYear = y;
+            persistState();
+            renderCalendarGrid();
+        }
+
+        function jumpCalendarToToday() {
+            const now = new Date();
+            state.calendarYear = now.getFullYear();
+            state.calendarMonth = now.getMonth();
+            state.selectedDiaryDate = getTodayDateString();
+            persistState();
+            renderDiaryModule();
+        }
+
+        function selectDiaryDate(dateStr) {
+            state.selectedDiaryDate = dateStr;
+            persistState();
+            renderCalendarGrid();
+            loadDiaryIntoEditor(dateStr);
+        }
+
+        function renderCalendarGrid() {
+            const year = state.calendarYear;
+            const month = state.calendarMonth;
+            document.getElementById("calendar-month-label").textContent = `${year}年 ${month + 1}月`;
+
+            const firstDayWeekday = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayStr = getTodayDateString();
+
+            let cells = "";
+            for (let b = 0; b < firstDayWeekday; b++) {
+                cells += `<div class="aspect-square"></div>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const hasEntry = state.diaries[dateStr] && (state.diaries[dateStr].content || state.diaries[dateStr].title);
+                const isSelected = state.selectedDiaryDate === dateStr;
+                const isToday = todayStr === dateStr;
+
+                let btnClass = "bg-black/45 hover:bg-zinc-900 border border-zinc-800/80 text-zinc-300";
+                if (isSelected) {
+                    btnClass = "bg-crimson-600/30 border-2 border-crimson-500 text-white font-bold shadow-lg";
+                } else if (isToday) {
+                    btnClass = "bg-violetnoir-950/60 border border-violetnoir-500/60 text-violetnoir-200 font-semibold";
+                }
+
+                cells += `
+                    <button onclick="selectDiaryDate('${dateStr}')" class="aspect-square rounded-xl ${btnClass} flex flex-col items-center justify-center relative transition text-xs sm:text-sm font-mono">
+                        <span>${d}</span>
+                        ${hasEntry ? `<span class="w-1.5 h-1.5 rounded-full bg-crimson-500 mt-0.5"></span>` : `<span class="w-1.5 h-1.5 mt-0.5"></span>`}
+                    </button>
+                `;
+            }
+            document.getElementById("calendar-days-grid").innerHTML = cells;
+        }
+
+        function loadDiaryIntoEditor(dateStr) {
+            document.getElementById("selected-diary-date-badge").textContent = dateStr;
+            const entry = state.diaries[dateStr];
+            const delBtn = document.getElementById("delete-diary-btn");
+
+            // 同步更新只读阅读视图
+            document.getElementById("diary-readonly-title").textContent = entry ? (entry.title || "无题日记") : `${dateStr} · 暂无编年记录`;
+            document.getElementById("diary-readonly-mood").textContent = entry ? (entry.mood || "🥀 沉思与笃定") : "🕯️ 静默之日";
+            document.getElementById("diary-readonly-content").textContent = entry
+                ? (entry.content || "")
+                : "该日期尚未封存任何编年史记录。点击日历中带有红点的日期即可阅读已封存的日记篇章。";
+
+            if (entry) {
+                document.getElementById("diary-title-input").value = entry.title || "";
+                document.getElementById("diary-mood-input").value = entry.mood || "🥀 沉思与笃定";
+                document.getElementById("diary-content-input").value = entry.content || "";
+                delBtn.classList.remove("hidden");
+            } else {
+                document.getElementById("diary-title-input").value = "";
+                document.getElementById("diary-mood-input").value = "🥀 沉思与笃定";
+                document.getElementById("diary-content-input").value = "";
+                delBtn.classList.add("hidden");
+            }
+        }
+
+        function saveCurrentDiary() {
+            const dateStr = state.selectedDiaryDate;
+            const title = document.getElementById("diary-title-input").value.trim();
+            const mood = document.getElementById("diary-mood-input").value;
+            const content = document.getElementById("diary-content-input").value.trim();
+
+            if (!title && !content) {
+                showToast("请先写下标题或日记正文再封存", "error");
+                return;
+            }
+
+            state.diaries[dateStr] = {
+                date: dateStr,
+                title: title || `${dateStr} 随笔`,
+                mood: mood,
+                content: content
+            };
+
+            persistState();
+            renderProfileHeader();
+            renderDiaryModule();
+            renderOverviewView();
+            showToast(`已封存 ${dateStr} 的编年日记！`);
+        }
+
+        function deleteCurrentDiary() {
+            const dateStr = state.selectedDiaryDate;
+            delete state.diaries[dateStr];
+            persistState();
+            renderProfileHeader();
+            renderDiaryModule();
+            renderOverviewView();
+            showToast(`已移除 ${dateStr} 的日记记录`);
+        }
+
+        function renderRecentDiariesList() {
+            const listEl = document.getElementById("diary-recent-list");
+            const keys = Object.keys(state.diaries).filter(k => state.diaries[k] && (state.diaries[k].content || state.diaries[k].title)).sort().reverse();
+            document.getElementById("diary-total-badge").textContent = `共 ${keys.length} 篇`;
+
+            if (keys.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-zinc-500 py-2">尚无日记档案</div>`;
+                return;
+            }
+
+            listEl.innerHTML = keys.map(k => {
+                const item = state.diaries[k];
+                const active = k === state.selectedDiaryDate ? "border-crimson-500/60 bg-crimson-950/30" : "border-zinc-800/80 bg-black/40 hover:bg-zinc-900";
+                return `
+                    <button onclick="selectDiaryDate('${k}')" class="w-full text-left px-3 py-2 rounded-lg border ${active} transition flex items-center justify-between gap-2">
+                        <span class="text-xs text-zinc-200 truncate">${escapeHtml(item.title || '无题')}</span>
+                        <span class="text-[11px] font-mono text-zinc-500 shrink-0">${k}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // ==========================================
+        // 9. 嵌入式 180天 IT & AI 实战打卡台逻辑
+        // ==========================================
+        function renderLabModule() {
+            const isDev = Boolean(state.isDeveloper);
+            document.getElementById("lab-mode-pill").textContent = isDev
+                ? "FIRST PRINCIPLES LAB // DEVELOPER WORKSPACE"
+                : "FIRST PRINCIPLES LAB // 180-DAY PUBLIC DASHBOARD";
+            document.getElementById("lab-main-heading").textContent = isDev
+                ? "IT & AI 第一性原理 · 180天实战打卡台"
+                : "180天实战进度公开看板";
+
+            const timerWidget = document.getElementById("lab-timer-widget");
+            timerWidget.classList.toggle("hidden", !isDev);
+            timerWidget.classList.toggle("flex", isDev);
+
+            const statusSelector = document.getElementById("lab-status-selector-group");
+            statusSelector.classList.toggle("hidden", !isDev);
+            statusSelector.classList.toggle("inline-flex", isDev);
+            document.getElementById("lab-readonly-status-badge").classList.toggle("hidden", isDev);
+
+            const addTaskRow = document.getElementById("lab-add-task-row");
+            addTaskRow.classList.toggle("hidden", !isDev);
+            addTaskRow.classList.toggle("flex", isDev);
+
+            document.getElementById("lab-insert-ts-btn").classList.toggle("hidden", !isDev);
+
+            updateLabStats();
+            renderLabMonthsNav();
+            renderLabHeatmap();
+            renderLabWorkspace();
+        }
+
+        function updateLabStats() {
+            let completedCount = 0;
+            let totalHours = 0;
+            let latestActiveDay = 1;
+
+            for (let i = 1; i <= 180; i++) {
+                const d = state.lab.days[i];
+                if (d.status === "completed") completedCount++;
+                if (d.status === "completed" || d.status === "in_progress") latestActiveDay = i;
+                totalHours += (Number(d.hours) || 0);
+            }
+
+            let streak = 0;
+            let lastCompleted = 0;
+            for (let i = 180; i >= 1; i--) {
+                if (state.lab.days[i].status === "completed") { lastCompleted = i; break; }
+            }
+            if (lastCompleted > 0) {
+                for (let i = lastCompleted; i >= 1; i--) {
+                    if (state.lab.days[i].status === "completed") streak++;
+                    else break;
+                }
+            }
+
+            document.getElementById("stat-current-day").textContent = `Day ${latestActiveDay}`;
+            document.getElementById("stat-progress-bar").style.width = `${Math.max(1.5, (latestActiveDay / 180) * 100)}%`;
+            document.getElementById("stat-completed-count").textContent = completedCount;
+            document.getElementById("stat-completion-rate").textContent = `总进度 ${((completedCount / 180) * 100).toFixed(1)}%`;
+            document.getElementById("stat-streak").textContent = streak;
+            document.getElementById("stat-total-hours").textContent = totalHours.toFixed(1);
+        }
+
+        function renderLabMonthsNav() {
+            const container = document.getElementById("months-grid");
+            document.getElementById("reset-month-filter-btn").classList.toggle("hidden", state.lab.monthFilter === 0);
+
+            container.innerHTML = ROADMAP_MONTHS.map(m => {
+                let doneInMonth = 0;
+                for (let d = m.startDay; d <= m.endDay; d++) {
+                    if (state.lab.days[d].status === "completed") doneInMonth++;
+                }
+                const activeCls = state.lab.monthFilter === m.month
+                    ? "bg-crimson-950/50 border-crimson-500 shadow-lg"
+                    : "bg-black/50 border-zinc-800 hover:border-zinc-600";
+                return `
+                    <div onclick="selectMonthFilter(${m.month})" class="cursor-pointer rounded-xl border ${activeCls} p-3 transition flex flex-col justify-between space-y-2">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] font-mono">
+                                <span class="text-crimson-400 font-semibold">${m.rangeText}</span>
+                                <span class="text-emerald-400">${doneInMonth}/30</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-white mt-1">${m.title}</h4>
+                            <p class="text-[11px] text-zinc-400 mt-1 line-clamp-2">${m.desc}</p>
+                        </div>
+                        <div class="w-full bg-zinc-900 h-1 rounded-full overflow-hidden">
+                            <div class="bg-crimson-500 h-1 rounded-full" style="width: ${(doneInMonth / 30) * 100}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectMonthFilter(mNum) {
+            state.lab.monthFilter = state.lab.monthFilter === mNum ? 0 : mNum;
+            if (state.lab.monthFilter > 0) {
+                const mObj = ROADMAP_MONTHS.find(m => m.month === state.lab.monthFilter);
+                if (mObj && (state.lab.selectedDay < mObj.startDay || state.lab.selectedDay > mObj.endDay)) {
+                    state.lab.selectedDay = mObj.startDay;
+                }
+            }
+            persistState();
+            renderLabModule();
+        }
+
+        function renderLabHeatmap() {
+            const grid = document.getElementById("heatmap-grid");
+            const badge = document.getElementById("heatmap-filter-badge");
+            let start = 1, end = 180;
+
+            if (state.lab.monthFilter > 0) {
+                const m = ROADMAP_MONTHS.find(item => item.month === state.lab.monthFilter);
+                start = m.startDay;
+                end = m.endDay;
+                badge.textContent = `${m.title} (${m.rangeText})`;
+                grid.style.gridTemplateColumns = "repeat(15, minmax(0, 1fr))";
+            } else {
+                badge.textContent = "全部 Day 1 - Day 180";
+                grid.style.gridTemplateColumns = window.innerWidth < 640 ? "repeat(15, minmax(0, 1fr))" : "repeat(30, minmax(0, 1fr))";
+            }
+
+            let html = "";
+            for (let i = start; i <= end; i++) {
+                const d = state.lab.days[i];
+                const isSelected = state.lab.selectedDay === i;
+                let cls = "bg-zinc-900 border border-zinc-800";
+                if (d.status === "completed") cls = "bg-emerald-500 border border-emerald-400";
+                else if (d.status === "in_progress") cls = "bg-crimson-600/35 border-2 border-crimson-500";
+
+                const ring = isSelected ? "ring-2 ring-white ring-offset-1 ring-offset-black scale-110 z-10" : "";
+                html += `<button onclick="selectDay(${i})" title="Day ${i}: ${escapeHtml(d.title || '未设定')}" class="heat-cell aspect-square w-full rounded-sm ${cls} ${ring} focus:outline-none"></button>`;
+            }
+            grid.innerHTML = html;
+            document.getElementById("hover-status-tag").textContent = `当前编辑: Day ${state.lab.selectedDay}`;
+        }
+
+        function selectDay(val) {
+            state.lab.selectedDay = Math.max(1, Math.min(180, parseInt(val, 10) || 1));
+            persistState();
+            renderLabModule();
+        }
+
+        function navigateDay(delta) {
+            selectDay(state.lab.selectedDay + delta);
+        }
+
+        function goToNextUnfinishedDay() {
+            for (let i = state.lab.selectedDay + 1; i <= 180; i++) {
+                if (state.lab.days[i].status !== "completed") {
+                    if (state.lab.days[i].status === "pending") state.lab.days[i].status = "in_progress";
+                    selectDay(i);
+                    showToast(`已切换至 Day ${i}`);
+                    return;
+                }
+            }
+            showToast("所有 180 天均已通关！");
+        }
+
+        function setDayStatus(st) {
+            const d = state.lab.days[state.lab.selectedDay];
+            d.status = st;
+            persistState();
+            renderProfileHeader();
+            renderLabModule();
+            showToast(`Day ${d.day} 状态已更新`);
+        }
+
+        function handleLabFieldUpdate(field, val) {
+            const d = state.lab.days[state.lab.selectedDay];
+            d[field] = val;
+            if (d.status === "pending" && String(val).trim().length > 0 && field !== "hours") {
+                d.status = "in_progress";
+                renderLabStatusButtons("in_progress");
+                renderLabHeatmap();
+            }
+            persistState();
+            if (field === "hours") updateLabStats();
+        }
+
+        function renderLabStatusButtons(current) {
+            ['pending', 'in_progress', 'completed'].forEach(st => {
+                const btn = document.getElementById(`status-btn-${st}`);
+                if (!btn) return;
+                if (st === current) {
+                    const map = { pending: "bg-zinc-700 text-white", in_progress: "bg-crimson-600 text-white", completed: "bg-emerald-600 text-white" };
+                    btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${map[st]}`;
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition";
+                }
+            });
+        }
+
+        function renderLabWorkspace() {
+            const isDev = Boolean(state.isDeveloper);
+            const dayNum = state.lab.selectedDay;
+            const d = state.lab.days[dayNum];
+            document.getElementById("day-jump-input").value = dayNum;
+            const mObj = ROADMAP_MONTHS.find(m => dayNum >= m.startDay && dayNum <= m.endDay);
+            document.getElementById("day-month-tag").textContent = mObj ? mObj.title : "";
+
+            renderLabStatusButtons(d.status);
+            const stMap = { pending: "⏳ 未开始", in_progress: "🔄 进行中", completed: "✅ 已通关" };
+            document.getElementById("lab-readonly-status-badge").textContent = `状态：${stMap[d.status] || "进行中"}`;
+
+            const titleEl = document.getElementById("field-title");
+            const hoursEl = document.getElementById("field-hours");
+            const refEl = document.getElementById("field-reflection");
+            const termEl = document.getElementById("field-terminal");
+
+            titleEl.value = d.title || (isDev ? "" : "（该日暂未公开记录主题）");
+            hoursEl.value = d.hours || 0;
+            refEl.value = d.reflection || (isDev ? "" : "（暂无思考记录）");
+            termEl.value = d.terminalOutput || (isDev ? "" : "# 暂无终端实验记录");
+
+            titleEl.readOnly = !isDev;
+            hoursEl.readOnly = !isDev;
+            refEl.readOnly = !isDev;
+            termEl.readOnly = !isDev;
+
+            const listEl = document.getElementById("checklist-container");
+            const doneCount = d.tasks.filter(t => t.done).length;
+            document.getElementById("checklist-progress-text").textContent = `${doneCount} / ${d.tasks.length}`;
+
+            if (d.tasks.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-zinc-500 py-2.5 text-center border border-dashed border-zinc-800 rounded-xl">暂无子任务记录</div>`;
+            } else {
+                listEl.innerHTML = d.tasks.map((t, idx) => `
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800/80">
+                        <label class="flex items-start gap-2.5 ${isDev ? 'cursor-pointer' : 'cursor-default'} flex-1 select-none">
+                            <input type="checkbox" ${t.done ? "checked" : ""} ${isDev ? "" : "disabled"} onchange="toggleChecklistItem(${idx})"
+                                   class="mt-0.5 w-4 h-4 rounded border-zinc-600 bg-zinc-900 text-crimson-600 focus:ring-0 ${isDev ? 'cursor-pointer' : 'cursor-not-allowed'}">
+                            <span class="text-xs leading-snug ${t.done ? "line-through text-zinc-500" : "text-zinc-200"}">${escapeHtml(t.text)}</span>
+                        </label>
+                        ${isDev ? `<button onclick="deleteChecklistItem(${idx})" class="text-zinc-500 hover:text-rose-400 px-1 text-xs">✕</button>` : ""}
+                    </div>
+                `).join("");
+            }
+        }
+
+        function toggleChecklistItem(idx) {
+            if (!state.isDeveloper) return;
+            const d = state.lab.days[state.lab.selectedDay];
+            if (!d.tasks[idx]) return;
+            d.tasks[idx].done = !d.tasks[idx].done;
+            if (d.tasks.length > 0 && d.tasks.every(t => t.done) && d.status !== "completed") {
+                d.status = "completed";
+                showToast(`Day ${d.day} 全部子任务完成，已自动标记通关！`);
+            }
+            persistState();
+            renderProfileHeader();
+            renderLabModule();
+        }
+
+        function addChecklistItem() {
+            const input = document.getElementById("new-task-input");
+            const text = input.value.trim();
+            if (!text) return;
+            const d = state.lab.days[state.lab.selectedDay];
+            d.tasks.push({ id: `t-${Date.now()}`, text, done: false });
+            if (d.status === "pending") d.status = "in_progress";
+            input.value = "";
+            persistState();
+            renderLabModule();
+        }
+
+        function deleteChecklistItem(idx) {
+            state.lab.days[state.lab.selectedDay].tasks.splice(idx, 1);
+            persistState();
+            renderLabWorkspace();
+        }
+
+        function insertTerminalTimestamp() {
+            const area = document.getElementById("field-terminal");
+            area.value += `\n# --- Lab Log @ ${new Date().toLocaleString('zh-CN', { hour12: false })} ---\n`;
+            handleLabFieldUpdate("terminalOutput", area.value);
+        }
+
+        function copyMarkdownReport() {
+            const d = state.lab.days[state.lab.selectedDay];
+            const mObj = ROADMAP_MONTHS.find(m => d.day >= m.startDay && d.day <= m.endDay);
+            const stText = d.status === "completed" ? "✅ 已完成" : (d.status === "in_progress" ? "🔄 进行中" : "⏳ 未开始");
+            const tasksMd = d.tasks.length ? d.tasks.map(t => `- [${t.done ? "x" : " "}] ${t.text}`).join("\n") : "- （暂无子任务）";
+            const report = [
+                `### 📅 Day ${d.day} 实战打卡报告（${mObj ? mObj.title : ""}）`,
+                `- **执行者**：${state.profile.name} | **核心主题**：${d.title || "未命名"}`,
+                `- **状态**：${stText} | **投入时长**：${d.hours || 0} 小时`,
+                ``,
+                `#### 1. 实战任务清单`,
+                tasksMd,
+                ``,
+                `#### 2. 终端输出 / 实验凭证`,
+                "```text\n" + (d.terminalOutput || "").trim() + "\n```",
+                ``,
+                `#### 3. 第一性原理思考 & 打卡题回答`,
+                (d.reflection || "").trim()
+            ].join("\n");
+            copyTextToClipboard(report, "Markdown 打卡报告已复制，可直接发给导师批改！");
+        }
+
+        // 专注计时器逻辑
+        let timerTotalSec = 15 * 60;
+        let timerRemSec = 15 * 60;
+        let timerHandle = null;
+        let timerActive = false;
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerRemSec / 60)).padStart(2, '0');
+            const s = String(timerRemSec % 60).padStart(2, '0');
+            document.getElementById("timer-display").textContent = `${m}:${s}`;
+            const btn = document.getElementById("timer-toggle-btn");
+            btn.textContent = timerActive ? "暂停计时" : "开始专注";
+            btn.className = timerActive
+                ? "px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow-lg transition"
+                : "px-3.5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-semibold shadow-lg transition";
+        }
+
+        function setTimerPreset(mins) {
+            if (timerActive) { clearInterval(timerHandle); timerActive = false; }
+            timerTotalSec = mins * 60;
+            timerRemSec = timerTotalSec;
+            document.getElementById("preset-15").className = mins === 15
+                ? "px-2.5 py-1 rounded-lg text-xs font-mono bg-crimson-600/25 text-crimson-300 border border-crimson-500/50 transition"
+                : "px-2.5 py-1 rounded-lg text-xs font-mono bg-zinc-900 text-zinc-300 border border-zinc-700 hover:bg-zinc-800 transition";
+            document.getElementById("preset-45").className = mins === 45
+                ? "px-2.5 py-1 rounded-lg text-xs font-mono bg-crimson-600/25 text-crimson-300 border border-crimson-500/50 transition"
+                : "px-2.5 py-1 rounded-lg text-xs font-mono bg-zinc-900 text-zinc-300 border border-zinc-700 hover:bg-zinc-800 transition";
+            updateTimerDisplay();
+        }
+
+        function toggleTimer() {
+            if (timerActive) {
+                clearInterval(timerHandle);
+                timerActive = false;
+                updateTimerDisplay();
+                return;
+            }
+            timerActive = true;
+            updateTimerDisplay();
+            timerHandle = setInterval(() => {
+                if (timerRemSec > 0) {
+                    timerRemSec--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerHandle);
+                    timerActive = false;
+                    const addH = Number((timerTotalSec / 3600).toFixed(2));
+                    const d = state.lab.days[state.lab.selectedDay];
+                    d.hours = Number(((Number(d.hours) || 0) + addH).toFixed(2));
+                    if (d.status === "pending") d.status = "in_progress";
+                    persistState();
+                    timerRemSec = timerTotalSec;
+                    updateTimerDisplay();
+                    renderLabModule();
+                    showToast(`专注结束！已自动为 Day ${d.day} 累加 ${addH} 小时`);
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            if (timerActive) { clearInterval(timerHandle); timerActive = false; }
+            timerRemSec = timerTotalSec;
+            updateTimerDisplay();
+        }
+
+        function commitTimerToDay() {
+            const elapsed = timerTotalSec - timerRemSec;
+            if (elapsed < 60) {
+                showToast("已专注时间不足 1 分钟", "error");
+                return;
+            }
+            const addH = Number((elapsed / 3600).toFixed(2));
+            const d = state.lab.days[state.lab.selectedDay];
+            d.hours = Number(((Number(d.hours) || 0) + addH).toFixed(2));
+            if (d.status === "pending") d.status = "in_progress";
+            persistState();
+            resetTimer();
+            renderLabModule();
+            showToast(`已将 ${Math.round(elapsed / 60)} 分钟累加至 Day ${d.day}`);
+        }
+
+        // ==========================================
+        // 10. 数据导入导出 & 导出独立 GitHub Pages HTML 快照
+        // ==========================================
+        function exportAllJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            triggerDownload(blob, `val_violet_sanctuary_backup_${getTodayDateString()}.json`);
+            showToast("全站 JSON 备份已导出！");
+        }
+
+        function importAllJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.profile && parsed.lab) {
+                        state = parsed;
+                        persistState();
+                        renderAll();
+                        showToast("全站数据已从 JSON 备份恢复！");
+                    } else {
+                        showToast("无效的 JSON 存档格式", "error");
+                    }
+                } catch (err) {
+                    showToast("JSON 解析失败", "error");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        // 导出包含当前所有文字/进度状态的独立 index.html，可直接推送到 GitHub Pages 让所有人看到最新更新
+        function exportStandaloneHTML() {
+            if (!state.isDeveloper) return;
+            const snapshotToEmbed = JSON.parse(JSON.stringify(state));
+            snapshotToEmbed.isDeveloper = false;    // 公开快照强制锁定为访客只读模式
+            snapshotToEmbed.editDrawerOpen = false; // 关闭控制台抽屉
+            const serialized = JSON.stringify(snapshotToEmbed).replace(/<\/script>/gi, '<\\/script>');
+
+            let docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            docHtml = docHtml.replace(
+                /window\.__EMBEDDED_SNAPSHOT__\s*=\s*[\s\S]*?;\s*\n/,
+                `window.__EMBEDDED_SNAPSHOT__ = ${serialized};\n`
+            );
+
+            const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+            triggerDownload(blob, "index.html");
+            showToast("已生成包含你最新进度的 index.html（已自动锁定为公网只读模式），可直接上传 GitHub Pages！");
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                if (document.execCommand("copy")) showToast(successMsg);
+                else showToast("复制失败，请手动复制", "error");
+            } catch (e) {
+                showToast("剪贴板受限", "error");
+            }
+            document.body.removeChild(ta);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // ==========================================
+        // 11. 暗影玫瑰花瓣 / 猩红余烬粒子背景特效
+        // ==========================================
+        function initNoirParticles() {
+            const canvas = document.getElementById("noir-particle-canvas");
+            const ctx = canvas.getContext("2d");
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener("resize", () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const particles = Array.from({ length: 34 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: 1.5 + Math.random() * 3.2,
+                speedY: 0.25 + Math.random() * 0.65,
+                speedX: (Math.random() - 0.5) * 0.45,
+                alpha: 0.2 + Math.random() * 0.55,
+                isCrimson: Math.random() > 0.25
+            }));
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                for (const p of particles) {
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.y * 0.01) * 0.2;
+                    if (p.y > height) { p.y = -10; p.x = Math.random() * width; }
+                    if (p.x > width) p.x = 0;
+                    if (p.x < 0) p.x = width;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isCrimson
+                        ? `rgba(220, 38, 38, ${p.alpha})`
+                        : `rgba(147, 51, 234, ${p.alpha * 0.85})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // ==========================================
+        // 12. 全局初始化入口
+        // ==========================================
+        // 12. 全局键盘快捷键与初始化入口
+        // ==========================================
+        function bindGlobalShortcuts() {
+            window.addEventListener("keydown", (e) => {
+                // Ctrl + Shift + V 唤起开发者鉴权门禁
+                if (e.ctrlKey && e.shiftKey && (e.key === "V" || e.key === "v")) {
+                    e.preventDefault();
+                    if (state.isDeveloper) {
+                        toggleEditDrawer();
+                    } else {
+                        openAuthModal();
+                    }
+                    return;
+                }
+
+                // ESC 关闭当前打开的模态框
+                if (e.key === "Escape") {
+                    if (!document.getElementById("work-lightbox-modal").classList.contains("hidden")) {
+                        closeWorkLightbox();
+                    } else if (!document.getElementById("avatar-crop-modal").classList.contains("hidden")) {
+                        closeAvatarCropModal();
+                    } else if (!document.getElementById("auth-modal").classList.contains("hidden")) {
+                        closeAuthModal();
+                    } else if (!document.getElementById("work-modal").classList.contains("hidden")) {
+                        closeWorkModal();
+                    }
+                    return;
+                }
+
+                // 灯箱开启时支持左右方向键切换作品
+                if (!document.getElementById("work-lightbox-modal").classList.contains("hidden")) {
+                    if (e.key === "ArrowLeft") navigateLightbox(-1);
+                    if (e.key === "ArrowRight") navigateLightbox(1);
+                }
+            });
+        }
+
+        async function renderAll() {
+            await ensureDefaultPasscodeHash();
+            await applyVisualAssets();
+            renderProfileHeader();
+            renderEditModeState();
+            switchTab(state.activeTab || 'overview');
+        }
+
+        window.onload = function() {
+            initNoirParticles();
+            bindAvatarStageDragEvents();
+            bindGlobalShortcuts();
+            renderAll();
+            setInterval(() => {
+                const el = document.getElementById("live-clock-display");
+                if (el) el.textContent = `// ${new Date().toLocaleString('zh-CN', { hour12: false })}`;
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
